@@ -7,6 +7,10 @@ commence par le lire.
 Le `README.md` documente ce qui existe et comment le vérifier. Ce fichier-ci dit
 ce que le jeu **doit être**.
 
+> Le dossier `night-city/` contient un **autre jeu**, *Night City Contrats*,
+> indépendant de VARDHEN. Ses règles sont dans `night-city/CLAUDE.md` et son plan
+> dans `night-city/PLAN.md`. Rien de ce qui suit ne s'y applique.
+
 ---
 
 ## 1. Le prompt maître

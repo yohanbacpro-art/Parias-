@@ -2,6 +2,8 @@
 
 Jeu indie en pixel art dans l'univers de Cyberpunk 2077 (jeu de fan, non commercial). Le joueur incarne un runner (edgerunner ou netrunner) qui prend des contrats auprès de fixers de Night City, explore la ville en 2D et se bat dans des arènes nerveuses et sanglantes, façon **Domina** (jeu de gladiateurs en pixel art). Toute l'interface et tous les dialogues sont en **français**.
 
+Ce jeu vit dans le dossier `night-city/` du dépôt Parias-, à côté de VARDHEN, dont il est indépendant : toutes les commandes ci-dessous se lancent depuis `night-city/`.
+
 ## Lancer le jeu
 
 Vite + Phaser 3. Node 18 ou plus.
@@ -79,6 +81,8 @@ L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de
 
 ### Fil de l'histoire (`G.q`)
 
+**Contenu provisoire.** Yohan réécrit toute l'histoire ; l'Acte 1 ci-dessous sert seulement à tester les systèmes. Ne rien construire qui dépende de cette intrigue.
+
 | `G.q` | Étape de l'Acte 1 « Pièces détachées » |
 |---|---|
 | 0 | Aller voir Wakako au salon de pachinko |
@@ -109,12 +113,8 @@ Par défaut l'épreuve soigne le runner pendant l'arène, pour que la boucle ail
 
 Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `ncc` : `ncc.G.q=2; ncc.G.auto=true; ncc.goMap('warehouse')` lance l'arène en combat auto (il faut d'abord avoir lancé une partie).
 
-## Feuille de route (par priorité)
+## Feuille de route
 
-1. ~~**Migration vers Phaser 3** + modules ES + Vite, scènes par carte, sans perdre le feeling du combat.~~ **Fait** (0.3). Reste, et ça va avec l'étape 2 : des **tilemaps** (Tiled) à la place des cartes peintes en code, et des **animations de sprites** à la place de `drawChar`. Les deux demandent d'abord des planches de tuiles et de sprites.
-2. **Vrais sprites** : planches de sprites dans `assets/sprites/` (Aseprite), avec des animations par étapes (élan, impact, chute) et des personnages découpés pour le démembrement. C'est ce qui manque le plus pour atteindre le niveau de Domina.
-3. **Sauvegarde** de la partie en cours (sans casser la règle d'une seule vie : la sauvegarde est supprimée à la mort).
-4. **Carte de Night City** quartier par quartier en 2D (Watson, Westbrook, Heywood…), avec d'autres fixers et des contrats générés.
-5. **Acte 2 « La chaîne »** : remonter la piste de Kage, une corpo qui récupère des implants illégaux, des choix de camp, plusieurs fins.
-6. **Équipe et romances** : à concevoir **avec le joueur** avant toute implémentation. Ne rien inventer de définitif sur ces points sans validation.
-7. **Devenir fixer** en fin de partie.
+**Elle est dans [`PLAN.md`](PLAN.md)** : phases, ordre de travail, qui fait quoi, décisions en attente. À lire en début de session.
+
+Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3).
