@@ -57,6 +57,13 @@ Préparer le terrain pour l'histoire de Yohan :
 - journal des contrats ;
 - l'intégration du **fichier d'histoire et de jeu** que Yohan prépare : son format est le sien, Claude l'adapte au moteur à réception.
 
+### A7. L'humanité et la cyberpsychose
+Demandé par Yohan. Le chrome a un prix : chaque implant entame l'humanité de celui qui le porte.
+- **Une jauge d'humanité** par personnage (le runner, et les recrues de l'équipe qui reçoivent des implants). Chaque implant en coûte plus ou moins ; on en regagne par la thérapie, le temps à la planque, les liens avec l'équipe, certains choix.
+- **Des paliers qui se voient sans chiffre** : d'abord des symptômes (image qui se brouille, voix, mains qui tremblent, répliques plus dures proposées dans les dialogues), puis des **crises en combat** (le runner perd la main un instant et frappe tout ce qui bouge, alliés compris), enfin la **cyberpsychose**.
+- **Lien avec l'histoire** : les cyberpsychos que chasse Regina Jones (acte 2) sont ce qui attend le runner s'il abuse du chrome. Une recrue trop chromée peut basculer et devenir un boss à affronter.
+- **À décider avec Yohan** : jauge visible ou cachée ; la cyberpsychose complète est-elle une fin de partie (le runner devient la cible de Regina ou du MaxTac) ou un état dont on peut revenir ; l'usage intensif du Sandevistan et des piratages compte-t-il aussi.
+
 ---
 
 ## Phase B — Le monde
@@ -113,4 +120,4 @@ Méthode, pour chaque acte : Claude écrit le **déroulé** (missions, scènes, 
 
 ## Ordre de travail proposé
 
-A1 → A2 → A3 → A4 → A5 → A6 → B1 → B2 → B3 → B4, puis C acte par acte. Les déroulés d'actes peuvent s'écrire et se valider pendant que les fondations avancent.
+A1 → A2 → A3 → A4 → A5 → A6 → A7 → B1 → B2 → B3 → B4, puis C acte par acte. Les déroulés d'actes peuvent s'écrire et se valider pendant que les fondations avancent.
