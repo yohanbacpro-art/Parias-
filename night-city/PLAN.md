@@ -11,11 +11,11 @@ Règle constante : **à la fin de chaque étape, le jeu est jouable** et `npm ru
 
 | | |
 |---|---|
-| **Yohan** | l'histoire (réécriture complète) et le fichier de jeu : personnages, équipe, choix et leurs conséquences ; joue chaque version et dit ce qui ne va pas dans le ressenti |
+| **Yohan** | l'histoire : la bible [`STORY.md`](STORY.md) (actes, fins, équipe, personnages de sa campagne, bac à sable) ; valide les déroulés d'actes et les points « à décider avec le joueur » ; joue chaque version et dit ce qui ne va pas dans le ressenti |
 | **Claude** | tout le code : systèmes, interface, outils, tests ; mise en forme de l'histoire dans le jeu ; sons synthétisés ; sprites provisoires au format final |
 | **À trouver** | un ou une artiste pixel art (personnages et vêtements en calques, tuiles des quartiers) ; de la musique libre de droits |
 
-L'histoire actuelle (Acte 1 « Pièces détachées ») reste en place comme **contenu provisoire** : elle sert à tester les systèmes jusqu'à ce que la nouvelle arrive. On ne construit rien qui dépende de l'ancienne intrigue.
+L'histoire est dans **`STORY.md`**. L'Acte 1 « Pièces détachées » du prototype en est l'Acte 1 ; la suite reste à construire.
 
 ---
 
@@ -79,11 +79,17 @@ Préparer le terrain pour l'histoire de Yohan :
 
 ---
 
-## Phase C — Le contenu (quand l'histoire est écrite)
+## Phase C — Le contenu (d'après `STORY.md`)
 
-- C1. Intégration de l'histoire réécrite, acte par acte. Chaque acte livré = une version jouable.
-- C2. Équipe (recrutement, relations) et romances : d'après le fichier de Yohan, **conçues ensemble avant toute ligne de code**.
-- C3. Devenir fixer, et les fins.
+Méthode, pour chaque acte : Claude écrit le **déroulé** (missions, scènes, choix, conséquences) → Yohan le valide ou le corrige → Claude écrit les dialogues et le code → Yohan joue.
+
+- C1. **Acte 2 · La chaîne** : Regina Jones (Watson, cyberpsychos), Padre (Heywood, Valentinos disparus), la trahison du Doc Ishikawa et ses trois issues, Kage qui lance des tueurs, première apparition de Cole Jackson.
+- C2. **Acte 3 · Le plan** : Rogue à l'Afterlife, contrat « gold », les cinq préparations du casse à approches multiples, l'**alerte Kang Tao**.
+- C3. **Acte 4 · La tour** : étages-arènes, équipe en combat auto, mort définitive ; Cole au sommet (combat ou marché).
+- C4. **Les fins** : Fixer, Légende de Night City, Mort en légende (une mort pendant l'assaut avec assez de réputation devient une fin, pas un simple FLATLINE), Vendu, Les Badlands.
+- C5. **L'équipe façon Domina** : Kenji, Yuki, Reiko Tan, Dusty Ramos, Moth ; équipement, implants, loyauté, départ ou trahison.
+- C6. **Le bac à sable** : tournoi de combat de rue par quartier avec paris, chasses aux cyberpsychos, courses contre Caleb Doom (mini-jeu de conduite), scanner de la police, gigs générés avec retournements, réputation par gang, événements de rue, planque, lieux de vie.
+- Romances : **à décider avec Yohan** avant toute écriture (cf. `STORY.md`, section 5).
 
 ## Phase D — Finition
 
@@ -98,7 +104,7 @@ Préparer le terrain pour l'histoire de Yohan :
 - **Droits** : jeu de fan, privé, ni publié ni vendu. On reste dans l'univers de Cyberpunk 2077, sans aucune illustration officielle dans le dépôt.
 - **Vêtements** : avec des stats.
 - **Équipe** : on pourra recruter des coéquipiers.
-- **Histoire et format d'écriture** : Yohan s'en occupe et livre un fichier de l'histoire et du jeu. Ink / Inky reste une option qu'il regardera.
+- **Histoire** : la bible `STORY.md` de Yohan fait référence. Les dialogues s'écrivent dans le code du jeu, d'après les déroulés d'actes validés par Yohan.
 
 ## Décisions à prendre
 
@@ -107,4 +113,4 @@ Préparer le terrain pour l'histoire de Yohan :
 
 ## Ordre de travail proposé
 
-A1 → A2 → A3 → A4 → A5 → A6 → B1 → B2 → B3 → B4, puis C dès que le fichier de Yohan est là. Tout ce qui précède C avance pendant qu'il écrit.
+A1 → A2 → A3 → A4 → A5 → A6 → B1 → B2 → B3 → B4, puis C acte par acte. Les déroulés d'actes peuvent s'écrire et se valider pendant que les fondations avancent.

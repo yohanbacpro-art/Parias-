@@ -4,6 +4,10 @@ Jeu indie en pixel art dans l'univers de Cyberpunk 2077 (jeu de fan, non commerc
 
 Ce jeu vit dans le dossier `night-city/` du dépôt Parias-, à côté de VARDHEN, dont il est indépendant : toutes les commandes ci-dessous se lancent depuis `night-city/`.
 
+## L'histoire
+
+Toute la trame (actes, fins, équipe, personnages de la campagne JDR du joueur, quêtes annexes) est dans **[`STORY.md`](STORY.md)**, écrite par Yohan. La lire avant d'écrire une mission ou un dialogue. Ne jamais trancher seul les points marqués « À DÉCIDER AVEC LE JOUEUR », ni ce qu'un personnage de sa campagne (le Français, Cole Jackson, Caleb Doom) sait, possède ou a vécu.
+
 ## Lancer le jeu
 
 Vite + Phaser 3. Node 18 ou plus.
@@ -91,7 +95,7 @@ L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de
 
 ### Fil de l'histoire (`G.q`)
 
-**Contenu provisoire.** Yohan réécrit toute l'histoire ; l'Acte 1 ci-dessous sert seulement à tester les systèmes. Ne rien construire qui dépende de cette intrigue.
+L'Acte 1 du prototype est l'Acte 1 de `STORY.md`. La suite (actes 2 à 4, fins) est décrite là-bas.
 
 | `G.q` | Étape de l'Acte 1 « Pièces détachées » |
 |---|---|
