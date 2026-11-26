@@ -28,9 +28,10 @@ L'histoire actuelle (Acte 1 « Pièces détachées ») reste en place comme **co
 - Options : volume, intensité des tremblements, vitesse du texte, combat auto par défaut.
 - Vérifié par `tools/a1.cjs`. À confirmer manette en main et casque sur les oreilles : le réglage fin des sons se fera sur tes retours.
 
-### A2. La sauvegarde
+### A2. La sauvegarde — **fait (0.5)**
 - Sauvegarde automatique à chaque changement de lieu. Une seule vie : la sauvegarde est **effacée à la mort**.
 - Format versionné, pour que les sauvegardes survivent aux mises à jour du jeu.
+- Pas de retour en arrière : sauvegarde aussi toutes les 5 s et à la fermeture de la page, combat en cours compris. Bouton CONTINUER au titre, confirmation avant d'écraser une partie, « Sauvegarder et quitter » dans les options. Vérifié par `tools/a2.cjs`.
 
 ### A3. Les personnages en calques (« paper doll »)
 C'est ce qui permet à la fois la **qualité** et l'**habillage** : un personnage n'est plus dessiné d'un bloc, il est empilé en calques animés sur la même grille d'images.

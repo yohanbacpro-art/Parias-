@@ -2,20 +2,34 @@ import {reduce,rnd,pick,BLOOD} from '../core/util.js';
 import {guy,G,S} from '../core/state.js';
 import {PAL} from '../data/content.js';
 import {OPT} from '../core/options.js';
+import {saveGame,deleteSave,loadSave,runnerFrom} from './save.js';
 import {sfx} from '../audio/sfx.js';
 import {syncAuto,setupTouchSpecial,renderLegend} from '../ui.js';
 /* ================= FLOW ================= */
-export function startGame(cls){
-  Object.assign(G,{cls,mode:'play',eddies:900,rep:0,q:0,reward:3000,tygerDone:false,auto:OPT.autoDefault,kills:0,time:0,runStart:0,runEnd:0,
+const freshG=cls=>({cls,mode:'play',eddies:900,rep:0,q:0,reward:3000,tygerDone:false,auto:OPT.autoDefault,kills:0,time:0,runStart:0,runEnd:0,
     ram:10,maxRam:10,sandeT:0,sandeCd:0,owned:['pistol'],weapon:'pistol',mags:{pistol:15},reload:0,reloadMax:1,impl:{},bioCd:0,shard:false,hurtFx:0,sandeFlash:0});
+function enterGame(){
   S.timers=[];S.hitstop=0;S.banner=null;
-  const p=guy({player:true,cols:cls==='edge'?PAL.edge:PAL.net,hp:cls==='edge'?110:90,maxHp:cls==='edge'?110:90,weapon:cls==='edge'?'mantis':'wire',gun:'pistol',
-    dashCd:0,shootCd:0,comboT:0,combo:0,hackCd:0,key:cls});
-  G.p=p;S.scene.scene.start('street'); // la scène construit la carte dans create()
   document.getElementById('title').hidden=true;
-  renderLegend();
-  setupTouchSpecial();syncAuto();
+  renderLegend();setupTouchSpecial();syncAuto();
+}
+export function startGame(cls){
+  deleteSave();Object.assign(G,freshG(cls));
+  G.p=guy({player:true,cols:cls==='edge'?PAL.edge:PAL.net,hp:cls==='edge'?110:90,maxHp:cls==='edge'?110:90,weapon:cls==='edge'?'mantis':'wire',gun:'pistol',
+    dashCd:0,shootCd:0,comboT:0,combo:0,hackCd:0,key:cls});
+  enterGame();
+  S.scene.scene.start('street',{}); // {} explicite : sans données, Phaser reprendrait celles du lancement précédent
   S.timers.push({t:2.4,fn:()=>showBanner('ACTE 1 · PIÈCES DÉTACHÉES','#f3e600',2.4)});
+}
+// Reprendre la partie sauvegardée : même runner, même lieu, même combat.
+export function continueGame(){
+  const s=loadSave();if(!s)return false;
+  Object.assign(G,freshG(s.G.cls),JSON.parse(JSON.stringify(s.G)),{mode:'play'});
+  G.p=runnerFrom(s);
+  enterGame();
+  S.scene.scene.start(s.map.id,{x:s.p.x,y:s.p.y,restore:s});
+  S.timers.push({t:.6,fn:()=>showBanner('PARTIE REPRISE','#28f0e6',1.4)});
+  return true;
 }
 // Changement de carte = changement de scène Phaser. Même transition qu'avant : 0,4 s vers le noir,
 // on charge, 0,4 s retour ; le jeu est figé pendant ce temps (G.mode==='trans').
@@ -25,7 +39,7 @@ export function goMap(id,x,y){
   cam.once('camerafadeoutcomplete',()=>sc.scene.start(id,{x,y,fade:true}));
   cam.fadeOut(400,0,0,0);
 }
-export function toTitle(){G.mode='title';document.getElementById('title').hidden=false;if(S.scene)S.scene.scene.start('title')}
+export function toTitle(){saveGame();G.mode='title';document.getElementById('title').hidden=false;if(S.scene)S.scene.scene.start('title',{})}
 export function startStreetFight(){
   S.map.fight=true;let i=0;
   for(const e of S.ents)if(e.tyger){Object.assign(e,{npc:false,enemy:true,type:'thug',hp:50,maxHp:50,dmg:12,rep:5,sp:76,atkCd:rnd(.3,1),talk:null,strafe:1});if(i++===2){e.type='gunner';e.gun='pistol';e.melee=null;e.dmg=8}}

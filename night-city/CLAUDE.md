@@ -60,7 +60,8 @@ Le combat a été **porté, pas réécrit** : la simulation (dégâts, hit-stop,
 | `src/render/render.js` | couches du monde (`drawLow`, `drawEntity`, `drawHigh`), surcouche écran (`drawOverlay` : textes, pluie, vignettes, HUD), `drawFx`, objectifs |
 | `src/world/maps.js` | construction des cartes (`buildStreet`, `buildPachinko`, `buildClinic`, `buildWarehouse`), décors (`addProp`), `loadMap`, collisions (`move`, `solidAt`, `los`) |
 | `src/dialog/dialogs.js` | arbres de dialogue `DLGS(key)`, boutiques, moteur de dialogue (`openDialog`, `dialogTick`), cadre de portrait |
-| `src/game/flow.js` | démarrage, changement de carte (`goMap`), combat de rue, fin d'acte, mort, écrans de résultat, effets (sang, gibs, flaques) |
+| `src/game/flow.js` | démarrage (`startGame`), reprise (`continueGame`), changement de carte (`goMap`), retour au titre, combat de rue, fin d'acte, mort, écrans de résultat, effets (sang, gibs, flaques) |
+| `src/game/save.js` | sauvegarde à une seule vie : `saveGame`, `loadSave` (migrations `MIG`), `deleteSave`, `restoreMap`, `describeSave` |
 | `src/game/combat.js` | ennemis, dégâts (`applyHit`, `kill`, `hurtPlayer`), mêlée, tir, piratages, **IA du combat auto** (`autoInput`), lecture des entrées (`readInput`) |
 | `src/game/update.js` | mise à jour joueur, ennemis, PNJ, particules, balles, objets, caméra |
 | `src/scenes/WorldScene.js` | scène générique d'une carte : textures, couches, tri par profondeur, boucle `update` |
@@ -83,6 +84,8 @@ L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de
 - **Commandes** : ne jamais tester une touche en dur dans le jeu. Une action = une entrée de `ACTIONS` / `DEFAULT_BINDS` (`options.js`), lue par `act('dash')`. Les listes mélangent clavier (`e.key` en minuscules), souris (`mouse0`, `mouse2`, `wheel`) et manette (`pad:a`, `pad:rt`, `pad:up`…). Une touche du clavier ne sert qu'à une action.
 - **Déplacements** : ennemis et combat auto passent par `steer()`. Si la ligne droite vers la cible est libre, `steer` rend la ligne droite (le combat est celui d'avant) ; sinon un chemin A*, recalculé au plus tous les 0,35 s.
 - **Sons** : un événement de combat = un `sfx()` à l'endroit où il se produit, avec `x` pour le panoramique. Pendant le Sandevistan, les sons des ennemis passent `slow:true` (plus graves, plus lents). Ajouter un son = une recette dans `R`, éventuellement un intervalle minimal dans `GAP`.
+- **Sauvegarde** : un seul emplacement (`localStorage`, clé `ncc-save`), écrit à chaque arrivée dans un lieu, toutes les 5 s de jeu et quand la page est cachée ou fermée ; **effacé à l'instant de la mort** (`hurtPlayer`). En combat, il garde la vague, les ennemis debout (`E_FIELDS`) et les objets au sol : reprendre ne fait pas revenir en arrière. Ajouter un état de partie = l'ajouter à `G_FIELDS` ; changer le format = monter `VERSION` et écrire la migration dans `MIG`. Une sauvegarde illisible est mise de côté sous `ncc-save-ecartee`.
+- **Lancer une scène** : toujours `scene.start(clé, {...})` avec un objet, même vide. Sans données, Phaser repasse celles du lancement précédent (une nouvelle partie reprenait l'ancienne sauvegarde).
 - **Pause** : `G.mode==='pause'` pendant les options ; la scène continue de dessiner mais ne met plus le monde à jour.
 - **Modules** : un module ne peut pas réassigner une variable importée. Tout état partagé et réassignable va dans `G` ou `S`, jamais dans un `let` exporté.
 
@@ -122,6 +125,12 @@ npm run build && npm run smoke                           # options : --class=net
 npm run build && node tools/a1.cjs
 ```
 
+`tools/a2.cjs` vérifie l'étape A2 : sauvegarde à l'arrivée dans un lieu, reprise (classe, eddies, position), reprise en plein combat sans retour en arrière (vague, ennemis et leurs PV, objets au sol), combat de rue repris, effacement à la mort, confirmation avant d'écraser une partie, sauvegarde abîmée ignorée.
+
+```bash
+npm run build && node tools/a2.cjs
+```
+
 Par défaut l'épreuve soigne le runner pendant l'arène, pour que la boucle aille au bout. `--nohelp` laisse l'IA se battre seule : on y voit si elle survit, et sinon que l'écran FLATLINE et le retour au titre marchent.
 
 Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `ncc` : `ncc.G.q=2; ncc.G.auto=true; ncc.goMap('warehouse')` lance l'arène en combat auto (il faut d'abord avoir lancé une partie).
@@ -130,4 +139,4 @@ Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `
 
 **Elle est dans [`PLAN.md`](PLAN.md)** : phases, ordre de travail, qui fait quoi, décisions en attente. À lire en début de session.
 
-Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4).
+Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4). A2 : sauvegarde à une seule vie (0.5).

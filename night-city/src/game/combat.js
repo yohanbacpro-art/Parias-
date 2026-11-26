@@ -3,6 +3,7 @@ import {guy,G,S} from '../core/state.js';
 import {touch,mouse,pad,act,actHeld} from '../core/input.js';
 import {steer} from '../world/path.js';
 import {sfx} from '../audio/sfx.js';
+import {deleteSave} from './save.js';
 import {PAL,WEAP,ET} from '../data/content.js';
 import {los} from '../world/maps.js';
 import {showDeath,showBanner,say,bleed,gib,addShake} from './flow.js';
@@ -45,7 +46,7 @@ export function hurtPlayer(dmg,ang){
   sfx('hurt');p.hp-=dmg;p.flash=.1;p.stun=.16;p.st='hurt';p.vx=Math.cos(ang)*90;p.vy=Math.sin(ang)*60;p.inv=.3;G.hurtFx=.35;
   bleed(p.x,p.y,16,ang,10+dmg);addShake(4);S.hitstop=Math.max(S.hitstop,.05);
   if(G.impl.bio&&p.hp>0&&p.hp<p.maxHp*.25&&G.bioCd<=0){G.bioCd=45;p.hp=Math.min(p.maxHp,p.hp+45);S.texts.push({x:p.x,y:p.y,z:48,t:'BIOMONITEUR +45',c:'#7cff6b',age:0,life:1.2})}
-  if(p.hp<=0){p.hp=0;p.dead=true;p.st='dead';p.f=Math.cos(ang)>=0?-1:1;bleed(p.x,p.y,18,ang,60,1.2);G.sandeT=0;sfx('flatline');showBanner('FLATLINE','#d4142e',3);S.timers.push({t:2,fn:showDeath})}
+  if(p.hp<=0){deleteSave();p.hp=0;p.dead=true;p.st='dead';p.f=Math.cos(ang)>=0?-1:1;bleed(p.x,p.y,18,ang,60,1.2);G.sandeT=0;sfx('flatline');showBanner('FLATLINE','#d4142e',3);S.timers.push({t:2,fn:showDeath})}
 }
 export function startAtk(){
   const p=G.p;p.combo=p.comboT>0?(p.combo+1)%3:0;p.comboT=.55;p.st='atk';p.t=0;p.hitDone=false;p.atkDur=p.combo===2?.32:.22;

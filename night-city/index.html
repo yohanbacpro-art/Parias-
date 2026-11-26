@@ -11,7 +11,7 @@
 
   <div id="title" class="ov">
     <div class="title-box">
-      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.4 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
+      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.5 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
       <div class="classes">
         <button class="cls" data-c="edge" id="cEdge" aria-pressed="false">
           <h3>EDGERUNNER</h3>
@@ -24,7 +24,12 @@
           <ul><li>Court-circuit · Surchauffe · Contagion</li><li>RAM qui se recharge</li><li>90 PV</li></ul>
         </button>
       </div>
+      <div class="cont" id="contBox" hidden>
+        <button class="go" id="contBtn">CONTINUER</button>
+        <p class="note" id="contInfo"></p>
+      </div>
       <div class="row"><button class="go" id="startBtn" disabled>ENTRER À NIGHT CITY</button><button class="go alt" id="optBtnTitle">OPTIONS</button></div>
+      <p class="note warn" id="startWarn" hidden>Une partie est en cours. La commencer à nouveau l'effacera pour de bon. Clique encore pour confirmer.</p>
       <p class="note">Une seule vie. Si ton runner meurt, la partie est finie.</p>
     </div>
   </div>
@@ -69,7 +74,7 @@
         <p class="note">Stick gauche : bouger · stick droit : viser. Dans les dialogues : flèches ou croix ↑↓, puis Entrée ou A.</p>
         <button class="mini" id="oReset" type="button">Commandes par défaut</button>
       </section>
-      <button class="go" id="oClose" type="button">FERMER</button>
+      <div class="row opt-end"><button class="go" id="oClose" type="button">FERMER</button><button class="go alt" id="oQuit" type="button" hidden>SAUVEGARDER ET QUITTER</button></div>
     </div>
   </div>
   <div id="result" class="ov" hidden>

@@ -14,6 +14,7 @@ import {update,updateParts} from '../game/update.js';
 import {dialogTick} from '../dialog/dialogs.js';
 import {drawLow,drawEntity,drawHigh,drawOverlay} from '../render/render.js';
 import {PixelCtx} from '../gfx/pixelctx.js';
+import {saveGame,restoreMap} from '../game/save.js';
 
 // Ordre d'empilement. Tout ce qui est entre SORT et HIGH est trié par y au sol.
 export const DEPTH={base:0,signs:1,decal:2,lights:3,low:4,sort:10,high:5000,fg:5001,overlay:5002};
@@ -41,6 +42,7 @@ export class WorldScene extends Phaser.Scene{
   create(data){
     data=data||{};S.scene=this;
     loadMap(this.mapId,data.x,data.y);
+    if(data.restore)restoreMap(data.restore);
     const m=S.map;this.texKeys=[];
     const tex=c=>{const k=`${this.mapId}#${++uid}`;this.textures.addCanvas(k,c);this.texKeys.push(k);return k};
     this.add.image(0,0,tex(m.base)).setOrigin(0).setDepth(DEPTH.base);
@@ -62,14 +64,17 @@ export class WorldScene extends Phaser.Scene{
     this.add.image(0,0,ok).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overlay);
     bindPointer(this);
     this.events.once('shutdown',()=>{this.views.clear();this.decalG.destroy();for(const k of this.texKeys)this.textures.remove(k);this.texKeys=[]});
-    if(data.fade){const cam=this.cameras.main;cam.once('camerafadeincomplete',()=>{if(G.mode==='trans')G.mode='play'});cam.fadeIn(400,0,0,0)}
+    if(data.fade){const cam=this.cameras.main;cam.once('camerafadeincomplete',()=>{if(G.mode==='trans')G.mode='play';saveGame()});cam.fadeIn(400,0,0,0)}
     this.draw();
+    this.saveT=0;if(!data.restore)saveGame(); // nouveau lieu : on sauvegarde
   }
   update(time,delta){
     const dt=Math.min(.05,delta/1000);pollPad();uiTick();
     if(G.mode==='dialog')dialogTick(dt);
     if(G.mode==='play'){if(S.hitstop>0){S.hitstop-=dt;updateParts(dt*.15)}else update(dt)}
     this.draw();
+    // Sauvegarde régulière, en jeu comme en dialogue (le runner vivant).
+    if(G.mode==='play'||G.mode==='dialog'){this.saveT+=dt;if(this.saveT>=5){this.saveT=0;saveGame()}}
     clearPressed();
   }
   draw(){

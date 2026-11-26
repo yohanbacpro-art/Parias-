@@ -16,7 +16,7 @@ export class PachinkoScene extends WorldScene{constructor(){super('pachinko')}}
 export class ClinicScene extends WorldScene{constructor(){super('clinic')}}
 export class WarehouseScene extends WorldScene{
   constructor(){super('warehouse')}
-  create(data){super.create(data);G.runStart=G.time}
+  create(data){super.create(data);if(!(data&&data.restore))G.runStart=G.time}
   // Arène : vagues successives, puis le Boucher.
   logic(dt){
     const m=S.map;

@@ -4,12 +4,26 @@ import {G} from './core/state.js';
 import {keys,pressed,touch,hit,act,capture,clearPressed} from './core/input.js';
 import {OPT,ACTIONS,saveOpt,resetBinds,rebind,keyName} from './core/options.js';
 import {sfx,setVolume,unlockAudio} from './audio/sfx.js';
-import {startGame} from './game/flow.js';
+import {startGame,continueGame,toTitle} from './game/flow.js';
+import {loadSave,describeSave} from './game/save.js';
 
 /* ================= UI ================= */
 const startBtn=document.getElementById('startBtn');let chosen=null;
 for(const b of document.querySelectorAll('.cls'))b.addEventListener('click',()=>{chosen=b.dataset.c;for(const o of document.querySelectorAll('.cls'))o.setAttribute('aria-pressed',o===b?'true':'false');startBtn.disabled=false;startBtn.focus()});
-startBtn.addEventListener('click',()=>{if(chosen)startGame(chosen)});
+// Une partie en cours ne s'efface pas sur un seul clic : il faut confirmer.
+let confirmUntil=0;
+startBtn.addEventListener('click',()=>{
+  if(!chosen)return;
+  if(loadSave()&&performance.now()>confirmUntil){confirmUntil=performance.now()+6000;document.getElementById('startWarn').hidden=false;sfx('empty');return}
+  document.getElementById('startWarn').hidden=true;startGame(chosen)});
+const contBtn=document.getElementById('contBtn');
+contBtn.addEventListener('click',()=>{unlockAudio();continueGame()});
+// Appelé par l'écran titre à chaque affichage.
+export function refreshTitle(){
+  const s=loadSave(),box=document.getElementById('contBox');box.hidden=!s;
+  document.getElementById('startWarn').hidden=true;confirmUntil=0;
+  if(s){document.getElementById('contInfo').textContent=describeSave(s);contBtn.focus()}
+}
 const autoBtn=document.getElementById('autoBtn');
 export function syncAuto(){autoBtn.setAttribute('aria-pressed',G.auto?'true':'false');autoBtn.textContent='COMBAT AUTO : '+(G.auto?'ON':'OFF')}
 autoBtn.addEventListener('click',()=>{if(G.mode==='title')return;G.auto=!G.auto;sfx('ui');syncAuto();autoBtn.blur()});
@@ -45,7 +59,7 @@ export const optionsOpen=()=>!optEl.hidden;
 export function openOptions(){
   if(optionsOpen())return;optReturn=document.activeElement;
   if(G.mode==='play'||G.mode==='dialog'){optFrom=G.mode;G.mode='pause'}else optFrom=null;
-  syncOptions();optEl.hidden=false;$('oClose').focus();sfx('ui');
+  syncOptions();$('oQuit').hidden=!optFrom;optEl.hidden=false;$('oClose').focus();sfx('ui');
 }
 export function closeOptions(){
   if(!optionsOpen())return;capture.fn=null;optEl.hidden=true;saveOpt();renderLegend();
@@ -75,6 +89,7 @@ $('oAuto').addEventListener('change',e=>{OPT.autoDefault=e.target.checked;saveOp
 $('oText').addEventListener('change',e=>{OPT.textSpeed=+e.target.value;saveOpt()});
 $('oReset').addEventListener('click',()=>{resetBinds();renderBinds();renderLegend()});
 $('oClose').addEventListener('click',closeOptions);
+$('oQuit').addEventListener('click',()=>{const from=optFrom;closeOptions();if(from)toTitle()});
 $('optBtn').addEventListener('click',()=>{openOptions();$('optBtn').blur()});
 $('optBtnTitle').addEventListener('click',openOptions);
 optEl.addEventListener('click',e=>{if(e.target===optEl)closeOptions()});
@@ -87,7 +102,9 @@ export function uiTick(){
   if(optionsOpen()){if(hit('pad:b'))closeOptions();return}
   if(G.mode==='title'){
     if(hit('pad:left','pad:right')){const bs=clsBtns(),i=bs.findIndex(b=>b.dataset.c===chosen);bs[(i<0?0:(i+(hit('pad:right')?1:bs.length-1)))%bs.length].click()}
-    if(hit('pad:a','pad:start')&&chosen)startBtn.click();
+    const canCont=!document.getElementById('contBox').hidden;
+    if(hit('pad:x')&&canCont||hit('pad:a')&&canCont&&!chosen)contBtn.click();
+    else if(hit('pad:a','pad:start')&&chosen)startBtn.click();
   }
   if(G.mode==='result'&&hit('pad:a','enter'))document.getElementById('resBtn').click();
 }

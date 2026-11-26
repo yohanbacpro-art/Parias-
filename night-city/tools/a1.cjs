@@ -36,7 +36,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
   await page.keyboard.press('n');ok(await until(()=>ncc.G.p.st==='dash'||ncc.G.p.dashCd>0,1500),'N déclenche le dash');
   await page.reload();await until(()=>window.ncc&&ncc.S.scene);
   ok(await page.evaluate(()=>ncc.OPT.binds.dash[0]==='n'&&ncc.OPT.textSpeed===100000&&ncc.OPT.shake===.5),'options gardées après rechargement');
-  await page.evaluate(()=>localStorage.removeItem('ncc-options'));await page.reload();await until(()=>window.ncc&&ncc.S.scene&&ncc.S.scene.scene.key==='title');
+  await page.evaluate(()=>{localStorage.removeItem('ncc-options');localStorage.removeItem('ncc-save')});await page.reload();await until(()=>window.ncc&&ncc.S.scene&&ncc.S.scene.scene.key==='title');
 
   console.log('Recherche de chemin');
   await page.click('#cEdge');await page.click('#startBtn');await until(()=>ncc.S.scene.scene.key==='street'&&ncc.G.mode==='play');
