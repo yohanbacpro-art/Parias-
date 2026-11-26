@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night City Contrats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="480" height="270" aria-label="Écran de jeu"></canvas>
+
+  <div id="title" class="ov">
+    <div class="title-box">
+      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.2 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
+      <div class="classes">
+        <button class="cls" data-c="edge" id="cEdge" aria-pressed="false">
+          <h3>EDGERUNNER</h3>
+          <p>Lames mantis, Sandevistan, flingues. Il entre, il découpe, il ressort.</p>
+          <ul><li>Combo 3 coups, le 3e décapite</li><li>Sandevistan : le monde ralentit</li><li>110 PV</li></ul>
+        </button>
+        <button class="cls" data-c="net" id="cNet" aria-pressed="false">
+          <h3>NETRUNNER</h3>
+          <p>Monofilament, piratages, flingues. Il grille les cerveaux avant qu'ils tirent.</p>
+          <ul><li>Court-circuit · Surchauffe · Contagion</li><li>RAM qui se recharge</li><li>90 PV</li></ul>
+        </button>
+      </div>
+      <button class="go" id="startBtn" disabled>ENTRER À NIGHT CITY</button>
+      <p class="note">Une seule vie. Si ton runner meurt, la partie est finie.</p>
+    </div>
+  </div>
+
+  <div id="dlg" hidden>
+    <button class="pf" id="pframe" title="Clique pour choisir une image pour ce personnage">
+      <div class="pf-img"><canvas id="portrait" width="48" height="56"></canvas><img id="pimg" alt="" hidden></div>
+      <span id="pcap">Changer l'image</span>
+    </button>
+    <input type="file" id="pfile" accept="image/*" hidden>
+    <div class="dlg-body">
+      <div id="dlgName"></div>
+      <div id="dlgText"></div>
+      <div id="dlgChoices"></div>
+      <div id="dlgHint">E / clic pour continuer</div>
+    </div>
+  </div>
+
+  <div id="result" class="ov" hidden>
+    <div class="res" id="resBox">
+      <h2 id="resTitle"></h2>
+      <p id="resText" class="note"></p>
+      <dl id="resStats"></dl>
+      <button class="go" id="resBtn">CONTINUER</button>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="legend">
+  <span><kbd>ZQSD</kbd>/<kbd>WASD</kbd> bouger</span>
+  <span><kbd>SOURIS</kbd> viser</span>
+  <span><kbd>CLIC G</kbd>/<kbd>K</kbd> tirer</span>
+  <span><kbd>CLIC D</kbd>/<kbd>J</kbd> frapper</span>
+  <span><kbd>ESPACE</kbd> dash</span>
+  <span><kbd>R</kbd> recharger</span>
+  <span><kbd>X</kbd>/<kbd>MOLETTE</kbd> arme</span>
+  <span id="lgSpecial"><kbd>SHIFT</kbd> Sandevistan</span>
+  <span><kbd>E</kbd> parler / entrer</span>
+  <span><kbd>T</kbd> auto</span>
+  <button id="autoBtn" aria-pressed="false">COMBAT AUTO : OFF</button>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tb">
+    <button data-k="e">PARLER</button>
+    <button data-k="x">ARME</button>
+    <button data-k="shift" id="tSpecial" class="a">SANDE</button>
+    <button data-k="t">AUTO</button>
+    <button data-k="r">RECH.</button>
+    <button data-k="k" class="a">TIRER</button>
+    <button data-k="j" class="a">FRAPPE</button>
+    <button data-k=" ">DASH</button>
+  </div>
+</div>
+<script src="js/00-core.js"></script>
+<script src="js/10-characters.js"></script>
+<script src="js/20-maps.js"></script>
+<script src="js/30-dialogs.js"></script>
+<script src="js/40-flow.js"></script>
+<script src="js/50-combat.js"></script>
+<script src="js/60-update.js"></script>
+<script src="js/70-render.js"></script>
+<script src="js/90-main.js"></script>
+</body>
+</html>
