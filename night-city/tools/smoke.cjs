@@ -30,15 +30,15 @@ function log(...a){console.log('·',...a)}
     if(await page.evaluate(()=>ncc.G.q)!==1)throw new Error('le contrat de Wakako ne s\'accepte pas');log('contrat accepté, prime',await page.evaluate(()=>ncc.G.reward));
     // L'arène, en combat automatique.
     await page.evaluate(()=>{ncc.G.q=2;ncc.G.auto=true;ncc.goMap('warehouse')});await sceneIs('warehouse');
-    const t0=Date.now();let mid=false,lastK=0,lastKT=Date.now(),nudges=0;
+    const t0=Date.now();let mid=false,stuck=false,lastK=0,lastKT=Date.now(),nudges=0;
     if(!nohelp)await page.evaluate(()=>{window.__heal=setInterval(()=>{const p=ncc.G.p;if(p&&!p.dead)p.hp=p.maxHp},500)});
     for(;;){const st=await page.evaluate(()=>({c:ncc.S.map.cleared,d:ncc.G.p.dead,w:ncc.S.map.wave,k:ncc.G.kills,hp:ncc.G.p.hp}));
       if(!mid&&st.k>=2){mid=true;await shot('3-arene')}
       if(st.c||st.d){log(st.c?'arène nettoyée':'runner mort','en',((Date.now()-t0)/1000).toFixed(1)+' s','· vague',st.w+1,'· ennemis abattus',st.k,'· PV',Math.ceil(st.hp));break}
-      // Défaut connu (déjà en 0.2) : sans recherche de chemin, l'IA auto peut rester bloquée derrière un décor
-      // face à un tireur trop proche pour tirer. On le signale et on décale le runner pour continuer l'épreuve.
+      // Avant la recherche de chemin (A1), l'IA auto pouvait rester bloquée derrière un décor. Si ça revient,
+      // c'est une régression : l'épreuve échoue, mais décale le runner pour aller au bout et tout montrer.
       if(st.k!==lastK){lastK=st.k;lastKT=Date.now()}
-      else if(!nohelp&&Date.now()-lastKT>25000){nudges++;lastKT=Date.now();log('⚠ IA auto bloquée (vague',st.w+1+') : runner décalé vers sa cible');
+      else if(!nohelp&&Date.now()-lastKT>25000){nudges++;lastKT=Date.now();stuck=true;log('✗ IA auto bloquée (vague',st.w+1+') : runner décalé vers sa cible');
         await page.evaluate(()=>{const e=ncc.S.ents.find(x=>x.enemy&&!x.dead);if(e){ncc.G.p.x=e.x+(e.x<320?40:-40);ncc.G.p.y=e.y}})}
       if(Date.now()-t0>180000)throw new Error('arène non terminée en 3 min (vague '+(st.w+1)+')');await page.waitForTimeout(500)}
     await page.evaluate(()=>clearInterval(window.__heal));await page.waitForTimeout(600);await shot('4-apres-combat');
@@ -51,7 +51,7 @@ function log(...a){console.log('·',...a)}
       await page.evaluate(()=>{ncc.G.p.x=570;ncc.G.p.y=130});await page.waitForTimeout(150);await page.keyboard.press('e');await until(`ncc.G.mode==='dialog'`,3000,'dialogue de Kenji');
       for(let i=0;i<20&&await page.evaluate(()=>ncc.G.mode==='dialog');i++){const ch=await page.$('#dlgChoices button');await page.keyboard.press(ch?'1':'e');await page.waitForTimeout(60)}
       await sceneIs('street');await until(`ncc.G.q===4`,3000,'retour de Kenji');log('Kenji libéré, retour dans la rue, prime versée :',await page.evaluate(()=>ncc.G.eddies));
-      await until(`ncc.G.mode==='dialog'`,4000,'appel de Wakako');log('appel de Wakako reçu');ok=true}
+      await until(`ncc.G.mode==='dialog'`,4000,'appel de Wakako');log('appel de Wakako reçu');ok=!stuck}
     await page.waitForTimeout(300);
   }catch(e){console.error('ÉCHEC :',e.message);await shot('echec')}
   if(errors.length){console.error('Erreurs JavaScript :\n  '+[...new Set(errors)].join('\n  '));ok=false}

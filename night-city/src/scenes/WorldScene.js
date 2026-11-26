@@ -7,7 +7,8 @@
 import Phaser from 'phaser';
 import {W,H,mk,rnd,PF} from '../core/util.js';
 import {G,S} from '../core/state.js';
-import {bindPointer,clearPressed} from '../core/input.js';
+import {bindPointer,clearPressed,pollPad} from '../core/input.js';
+import {uiTick} from '../ui.js';
 import {loadMap} from '../world/maps.js';
 import {update,updateParts} from '../game/update.js';
 import {dialogTick} from '../dialog/dialogs.js';
@@ -65,7 +66,7 @@ export class WorldScene extends Phaser.Scene{
     this.draw();
   }
   update(time,delta){
-    const dt=Math.min(.05,delta/1000);
+    const dt=Math.min(.05,delta/1000);pollPad();uiTick();
     if(G.mode==='dialog')dialogTick(dt);
     if(G.mode==='play'){if(S.hitstop>0){S.hitstop-=dt;updateParts(dt*.15)}else update(dt)}
     this.draw();

@@ -13,6 +13,8 @@ import {TitleScene} from './scenes/TitleScene.js';
 import {StreetScene,PachinkoScene,ClinicScene,WarehouseScene} from './scenes/maps.js';
 import {startGame,goMap} from './game/flow.js';
 import {spawnEnemy} from './game/combat.js';
+import {OPT} from './core/options.js';
+import {sfxStats,audioState} from './audio/sfx.js';
 
 const game=new Phaser.Game({
   type:Phaser.AUTO,parent:'wrap',width:W,height:H,backgroundColor:'#000000',
@@ -26,4 +28,4 @@ const game=new Phaser.Game({
 });
 S.game=game;
 // Accès console et tests automatisés : ncc.G, ncc.S, ncc.goMap('warehouse')…
-window.ncc={G,S,game,startGame,goMap,spawnEnemy};
+window.ncc={G,S,game,startGame,goMap,spawnEnemy,OPT,sfxStats,audioState};

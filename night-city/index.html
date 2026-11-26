@@ -11,7 +11,7 @@
 
   <div id="title" class="ov">
     <div class="title-box">
-      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.3 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
+      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.4 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
       <div class="classes">
         <button class="cls" data-c="edge" id="cEdge" aria-pressed="false">
           <h3>EDGERUNNER</h3>
@@ -24,7 +24,7 @@
           <ul><li>Court-circuit · Surchauffe · Contagion</li><li>RAM qui se recharge</li><li>90 PV</li></ul>
         </button>
       </div>
-      <button class="go" id="startBtn" disabled>ENTRER À NIGHT CITY</button>
+      <div class="row"><button class="go" id="startBtn" disabled>ENTRER À NIGHT CITY</button><button class="go alt" id="optBtnTitle">OPTIONS</button></div>
       <p class="note">Une seule vie. Si ton runner meurt, la partie est finie.</p>
     </div>
   </div>
@@ -43,6 +43,35 @@
     </div>
   </div>
 
+  <div id="options" class="ov" hidden>
+    <div class="opt-box" role="dialog" aria-modal="true" aria-labelledby="optTitle">
+      <h2 id="optTitle">OPTIONS</h2>
+      <div class="opt-col">
+      <section>
+        <h3>Son</h3>
+        <label class="line">Volume <input type="range" id="oVol" min="0" max="1" step="0.05"> <button class="mini" id="oTest" type="button">Tester</button></label>
+      </section>
+      <section>
+        <h3>Combat</h3>
+        <label class="line">Tremblements de l'écran
+          <select id="oShake"><option value="0">Aucun</option><option value="0.5">Réduits</option><option value="1">Normaux</option><option value="1.5">Forts</option></select></label>
+        <label class="line"><input type="checkbox" id="oAuto"> Combat automatique activé en début de partie</label>
+      </section>
+      <section>
+        <h3>Dialogues</h3>
+        <label class="line">Vitesse du texte
+          <select id="oText"><option value="30">Lente</option><option value="55">Normale</option><option value="110">Rapide</option><option value="100000">Instantanée</option></select></label>
+      </section>
+      </div>
+      <section class="opt-col">
+        <h3>Commandes</h3>
+        <table id="oBinds"><thead><tr><th>Action</th><th>Clavier / souris</th><th>Manette</th><th></th></tr></thead><tbody></tbody></table>
+        <p class="note">Stick gauche : bouger · stick droit : viser. Dans les dialogues : flèches ou croix ↑↓, puis Entrée ou A.</p>
+        <button class="mini" id="oReset" type="button">Commandes par défaut</button>
+      </section>
+      <button class="go" id="oClose" type="button">FERMER</button>
+    </div>
+  </div>
   <div id="result" class="ov" hidden>
     <div class="res" id="resBox">
       <h2 id="resTitle"></h2>
@@ -54,17 +83,9 @@
 </div>
 
 <div class="bar" id="legend">
-  <span><kbd>ZQSD</kbd>/<kbd>WASD</kbd> bouger</span>
-  <span><kbd>SOURIS</kbd> viser</span>
-  <span><kbd>CLIC G</kbd>/<kbd>K</kbd> tirer</span>
-  <span><kbd>CLIC D</kbd>/<kbd>J</kbd> frapper</span>
-  <span><kbd>ESPACE</kbd> dash</span>
-  <span><kbd>R</kbd> recharger</span>
-  <span><kbd>X</kbd>/<kbd>MOLETTE</kbd> arme</span>
-  <span id="lgSpecial"><kbd>SHIFT</kbd> Sandevistan</span>
-  <span><kbd>E</kbd> parler / entrer</span>
-  <span><kbd>T</kbd> auto</span>
-  <button id="autoBtn" aria-pressed="false">COMBAT AUTO : OFF</button>
+  <span id="legendKeys"></span>
+  <button id="optBtn" class="barbtn">OPTIONS</button>
+  <button id="autoBtn" class="barbtn" aria-pressed="false">COMBAT AUTO : OFF</button>
 </div>
 
 <div id="touch" hidden>

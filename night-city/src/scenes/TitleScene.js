@@ -2,7 +2,8 @@
 import Phaser from 'phaser';
 import {W} from '../core/util.js';
 import {G,S} from '../core/state.js';
-import {clearPressed} from '../core/input.js';
+import {clearPressed,pollPad} from '../core/input.js';
+import {uiTick} from '../ui.js';
 import {buildStreet} from '../world/maps.js';
 
 let attract=null;
@@ -14,7 +15,7 @@ export class TitleScene extends Phaser.Scene{
     this.base=this.add.image(0,-40,'attract-base').setOrigin(0);this.fg=this.add.image(0,-40,'attract-fg').setOrigin(0);this.x=0;
   }
   update(time,delta){
-    const dt=Math.min(.05,delta/1000);this.x=(this.x+dt*14)%(attract.w-W);
+    pollPad();uiTick();const dt=Math.min(.05,delta/1000);this.x=(this.x+dt*14)%(attract.w-W);
     this.base.x=this.fg.x=-Math.round(this.x);clearPressed();
   }
 }

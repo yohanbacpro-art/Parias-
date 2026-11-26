@@ -1,6 +1,9 @@
-// Interface HTML autour du canevas : choix de classe, bouton combat auto, contrôles tactiles.
+// Interface HTML autour du canevas : choix de classe, options, barre des commandes, bouton combat auto,
+// contrôles tactiles ; et la navigation à la manette dans ces écrans (uiTick).
 import {G} from './core/state.js';
-import {keys,pressed,touch} from './core/input.js';
+import {keys,pressed,touch,hit,act,capture,clearPressed} from './core/input.js';
+import {OPT,ACTIONS,saveOpt,resetBinds,rebind,keyName} from './core/options.js';
+import {sfx,setVolume,unlockAudio} from './audio/sfx.js';
 import {startGame} from './game/flow.js';
 
 /* ================= UI ================= */
@@ -9,7 +12,7 @@ for(const b of document.querySelectorAll('.cls'))b.addEventListener('click',()=>
 startBtn.addEventListener('click',()=>{if(chosen)startGame(chosen)});
 const autoBtn=document.getElementById('autoBtn');
 export function syncAuto(){autoBtn.setAttribute('aria-pressed',G.auto?'true':'false');autoBtn.textContent='COMBAT AUTO : '+(G.auto?'ON':'OFF')}
-autoBtn.addEventListener('click',()=>{if(G.mode==='title')return;G.auto=!G.auto;syncAuto();autoBtn.blur()});
+autoBtn.addEventListener('click',()=>{if(G.mode==='title')return;G.auto=!G.auto;sfx('ui');syncAuto();autoBtn.blur()});
 const touchEl=document.getElementById('touch');if(matchMedia('(pointer: coarse)').matches){touchEl.hidden=false;touch.on=true}
 export function setupTouchSpecial(){const b=document.getElementById('tSpecial');if(G.cls==='net'){b.textContent='HACK';b.dataset.k='hack'}else{b.textContent='SANDE';b.dataset.k='shift'}}
 for(const b of touchEl.querySelectorAll('button')){
@@ -20,3 +23,71 @@ stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture
 stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)moveStick(e)});
 const endStick=()=>{sid=null;touch.x=0;touch.y=0;knob.style.left='38px';knob.style.top='38px'};stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
 export function moveStick(e){const r=stick.getBoundingClientRect();let dx=e.clientX-r.left-60,dy=e.clientY-r.top-60;const d=Math.hypot(dx,dy),m=40;if(d>m){dx=dx/d*m;dy=dy/d*m}knob.style.left=(38+dx)+'px';knob.style.top=(38+dy)+'px';touch.x=Math.abs(dx)>8?dx/m:0;touch.y=Math.abs(dy)>8?dy/m:0}
+
+/* ================= BARRE DES COMMANDES (générée depuis les options) ================= */
+const kb=k=>`<kbd>${keyName(k)}</kbd>`;
+const keysOf=a=>OPT.binds[a].filter(k=>!k.startsWith('pad:'));
+export function renderLegend(){
+  const one=(a,label,n=2)=>{const ks=keysOf(a).slice(0,n);return ks.length?`<span>${ks.map(kb).join('/')} ${label}</span>`:''};
+  const mv=i=>['up','left','down','right'].map(a=>keysOf(a)[i]).filter(Boolean);
+  const m0=mv(0),m1=mv(1),single=a=>a.length===4&&a.every(k=>k.length===1);
+  let move=single(m0)?kb(m0.join('')):m0.map(kb).join('');if(single(m1))move+='/'+kb(m1.join(''));
+  const special=G.cls==='net'?`<span>${['hack1','hack2','hack3'].map(a=>kb(keysOf(a)[0]||'?')).join('')} piratages</span>`:one('special','Sandevistan',1);
+  document.getElementById('legendKeys').innerHTML=[`<span>${move} bouger</span>`,'<span><kbd>SOURIS</kbd> viser</span>',one('fire','tirer'),one('melee','frapper'),one('dash','dash',1),
+    one('reload','recharger',1),one('cycle','arme'),special,one('use','parler / entrer',1),one('auto','auto',1),one('options','options',1)].join('');
+}
+renderLegend();
+
+/* ================= OPTIONS ================= */
+const optEl=document.getElementById('options'),$=id=>document.getElementById(id);
+let optFrom=null,optReturn=null;
+export const optionsOpen=()=>!optEl.hidden;
+export function openOptions(){
+  if(optionsOpen())return;optReturn=document.activeElement;
+  if(G.mode==='play'||G.mode==='dialog'){optFrom=G.mode;G.mode='pause'}else optFrom=null;
+  syncOptions();optEl.hidden=false;$('oClose').focus();sfx('ui');
+}
+export function closeOptions(){
+  if(!optionsOpen())return;capture.fn=null;optEl.hidden=true;saveOpt();renderLegend();
+  if(optFrom&&G.mode==='pause')G.mode=optFrom;optFrom=null;clearPressed();if(optReturn&&optReturn.focus)optReturn.focus();
+}
+function syncOptions(){
+  $('oVol').value=OPT.volume;$('oShake').value=String(OPT.shake);$('oAuto').checked=!!OPT.autoDefault;
+  const ts=[30,55,110,100000].reduce((b,v)=>Math.abs(v-OPT.textSpeed)<Math.abs(b-OPT.textSpeed)?v:b);$('oText').value=String(ts);
+  renderBinds();
+}
+function renderBinds(waiting){
+  const tb=$('oBinds').querySelector('tbody');tb.innerHTML='';
+  for(const [a,label] of ACTIONS){
+    const tr=document.createElement('tr');const kbm=OPT.binds[a].filter(k=>!k.startsWith('pad:')),pd=OPT.binds[a].filter(k=>k.startsWith('pad:'));
+    tr.innerHTML=`<td>${label}</td><td>${kbm.map(kb).join(' ')||'—'}</td><td>${pd.map(kb).join(' ')||'—'}</td><td></td>`;
+    const b=document.createElement('button');b.type='button';b.className='mini'+(waiting===a?' wait':'');b.dataset.a=a;
+    b.textContent=waiting===a?'Appuie sur une touche… (Échap : annuler)':'Changer';
+    b.onclick=()=>{renderBinds(a);capture.fn=k=>{if(k!=='escape')rebind(a,k);renderBinds();renderLegend();const nb=tb.querySelector(`button[data-a="${a}"]`);if(nb)nb.focus()};
+      const nb=tb.querySelector(`button[data-a="${a}"]`);if(nb)nb.focus()};
+    tr.lastChild.appendChild(b);tb.appendChild(tr);
+  }
+}
+$('oVol').addEventListener('input',e=>{unlockAudio();setVolume(+e.target.value);saveOpt()});
+$('oTest').addEventListener('click',()=>{unlockAudio();setTimeout(()=>{sfx('pistol');setTimeout(()=>sfx('hit'),120)},30)});
+$('oShake').addEventListener('change',e=>{OPT.shake=+e.target.value;saveOpt()});
+$('oAuto').addEventListener('change',e=>{OPT.autoDefault=e.target.checked;saveOpt()});
+$('oText').addEventListener('change',e=>{OPT.textSpeed=+e.target.value;saveOpt()});
+$('oReset').addEventListener('click',()=>{resetBinds();renderBinds();renderLegend()});
+$('oClose').addEventListener('click',closeOptions);
+$('optBtn').addEventListener('click',()=>{openOptions();$('optBtn').blur()});
+$('optBtnTitle').addEventListener('click',openOptions);
+optEl.addEventListener('click',e=>{if(e.target===optEl)closeOptions()});
+
+/* ================= MANETTE ET RACCOURCIS HORS JEU ================= */
+// Appelé une fois par image par la scène active, avant que les « appuyés » soient effacés.
+const clsBtns=()=>[...document.querySelectorAll('.cls')];
+export function uiTick(){
+  if(act('options')){optionsOpen()?closeOptions():(G.mode!=='trans'&&G.mode!=='result'&&openOptions());return}
+  if(optionsOpen()){if(hit('pad:b'))closeOptions();return}
+  if(G.mode==='title'){
+    if(hit('pad:left','pad:right')){const bs=clsBtns(),i=bs.findIndex(b=>b.dataset.c===chosen);bs[(i<0?0:(i+(hit('pad:right')?1:bs.length-1)))%bs.length].click()}
+    if(hit('pad:a','pad:start')&&chosen)startBtn.click();
+  }
+  if(G.mode==='result'&&hit('pad:a','enter'))document.getElementById('resBtn').click();
+}

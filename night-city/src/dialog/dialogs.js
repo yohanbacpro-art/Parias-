@@ -1,6 +1,8 @@
 import {mk} from '../core/util.js';
 import {G,S} from '../core/state.js';
-import {clearPressed,mouse,hit} from '../core/input.js';
+import {clearPressed,hit,act,mouse,keys} from '../core/input.js';
+import {OPT} from '../core/options.js';
+import {sfx} from '../audio/sfx.js';
 import {PAL,WEAP,IMPL} from '../data/content.js';
 import {drawBust,getPortrait,setPortrait,CANON} from '../render/characters.js';
 import {goMap,startStreetFight,endAct1,floatText} from '../game/flow.js';
@@ -86,7 +88,7 @@ const pcv=document.getElementById('portrait'),pctx=pcv.getContext('2d');pctx.ima
 export const dlg=document.getElementById('dlg'),dName=document.getElementById('dlgName'),dText=document.getElementById('dlgText'),dCh=document.getElementById('dlgChoices'),dHint=document.getElementById('dlgHint');
 export const pimg=document.getElementById('pimg'),pcap=document.getElementById('pcap'),pfile=document.getElementById('pfile');
 let D=null;
-export function openDialog(key,npc){const tree=DLGS(key);if(!tree)return;G.mode='dialog';D={tree,npc,node:null,shown:0,choices:[]};dlg.hidden=false;clearPressed();mouse.l=mouse.r=false;showPortrait(npc);goNode(Object.keys(tree.n)[0])}
+export function openDialog(key,npc){const tree=DLGS(key);if(!tree)return;G.mode='dialog';D={tree,npc,node:null,shown:0,choices:[]};dlg.hidden=false;clearPressed();mouse.l=mouse.r=keys.mouse0=keys.mouse2=false;showPortrait(npc);goNode(Object.keys(tree.n)[0])}
 export function goNode(id){
   if(typeof id==='function')id=id();
   const prev=D.node;if(id==='end'||!id){closeDialog(prev);return}
@@ -96,9 +98,10 @@ export function goNode(id){
 export function showChoices(){
   const n=D.node;dCh.innerHTML='';
   const ch=typeof n.choices==='function'?n.choices():n.choices;D.choices=ch||[];
+  D.sel=-1;
   if(ch){ch.forEach((c,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+c.t;b.id='ch'+i;if(c.off)b.className='off';b.onclick=()=>pickChoice(i);dCh.appendChild(b)});dHint.hidden=true}else dHint.hidden=false;
 }
-export function pickChoice(i){const c=D.choices[i];if(!c)return;if(c.fx)c.fx();goNode(c.go)}
+export function pickChoice(i){const c=D.choices[i];if(!c)return;sfx('ui');if(c.fx)c.fx();goNode(c.go)}
 export function advance(){const n=D.node;if(D.shown<n.text.length){D.shown=n.text.length;dText.textContent=n.text;showChoices();return}if(n.choices)return;if(n.next)goNode(n.next);else closeDialog(n)}
 export function closeDialog(n){dlg.hidden=true;const tree=D.tree;D=null;G.mode='play';clearPressed();if(n&&n.after)n.after();else if(tree.after)tree.after()}
 dlg.addEventListener('click',e=>{if(!e.target.closest('button')&&D)advance()});
@@ -112,12 +115,17 @@ pfile.addEventListener('change',()=>{const f=pfile.files&&pfile.files[0];if(!f||
   rd.onload=()=>{const im=new Image();im.onload=()=>{const [c,g]=mk(192,224);g.imageSmoothingEnabled=true;const s=Math.max(192/im.width,224/im.height);const w=im.width*s,h=im.height*s;g.drawImage(im,(192-w)/2,(224-h)/3,w,h);
     const data=c.toDataURL('image/jpeg',.85);setPortrait(key,data);if(D&&D.pkey===key){pimg.src=data;pimg.hidden=false;pcap.textContent="Changer l'image"}};im.src=rd.result};rd.readAsDataURL(f)});
 
-// Appelé à chaque image par la scène tant qu'un dialogue est ouvert : texte qui défile, E pour avancer,
-// 1 à 7 (ou & é " ' ( - è en AZERTY sans Maj) pour choisir.
+// Appelé à chaque image par la scène tant qu'un dialogue est ouvert : texte qui défile (vitesse réglable),
+// E / Entrée / Espace / A pour avancer ; 1 à 7 (ou & é " ' ( - è en AZERTY sans Maj) pour choisir,
+// ou flèches / croix de la manette pour se déplacer dans les choix, puis Entrée / A.
 const CHK=['&','é','"',"'",'(','-','è'];
+function highlight(i){D.sel=i;[...dCh.children].forEach((b,j)=>b.classList.toggle('sel',j===i))}
 export function dialogTick(dt){
   if(!D)return;const n=D.node;
-  if(D.shown<n.text.length){D.shown=Math.min(n.text.length,D.shown+dt*55);dText.textContent=n.text.slice(0,D.shown|0);if(D.shown>=n.text.length)showChoices()}
-  if(hit('e','enter',' '))advance();
+  if(D.shown<n.text.length){D.shown=Math.min(n.text.length,D.shown+dt*OPT.textSpeed);dText.textContent=n.text.slice(0,D.shown|0);if(D.shown>=n.text.length)showChoices()}
+  const ready=D.shown>=n.text.length,nch=ready?D.choices.length:0;
+  if(nch&&hit('arrowdown','pad:down'))highlight((D.sel+1)%nch);
+  if(nch&&hit('arrowup','pad:up'))highlight((D.sel-1+nch)%nch);
+  if(act('use')||hit('enter',' ','pad:a')){if(nch&&D.sel>=0)pickChoice(D.sel);else advance()}
   for(let i=0;i<7;i++)if(D&&hit(String(i+1),CHK[i])&&D.shown>=D.node.text.length)pickChoice(i);
 }

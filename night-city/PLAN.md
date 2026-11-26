@@ -21,11 +21,12 @@ L'histoire actuelle (Acte 1 « Pièces détachées ») reste en place comme **co
 
 ## Phase A — Les fondations (ne dépendent pas de l'histoire)
 
-### A1. Le combat, pilier n°1
+### A1. Le combat, pilier n°1 — **fait (0.4)**
 - Recherche de chemin pour l'IA ennemie et l'IA du combat auto. Ça corrige le blocage connu : le runner coincé derrière un décor face à un tireur trop proche pour tirer.
 - Sons synthétisés : tirs par arme, impacts, lames, dash, Sandevistan, piratages, morts.
 - Manette, et touches réassignables.
 - Options : volume, intensité des tremblements, vitesse du texte, combat auto par défaut.
+- Vérifié par `tools/a1.cjs`. À confirmer manette en main et casque sur les oreilles : le réglage fin des sons se fera sur tes retours.
 
 ### A2. La sauvegarde
 - Sauvegarde automatique à chaque changement de lieu. Une seule vie : la sauvegarde est **effacée à la mort**.

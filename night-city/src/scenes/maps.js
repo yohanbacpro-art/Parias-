@@ -4,6 +4,7 @@ import {G,S} from '../core/state.js';
 import {WorldScene} from './WorldScene.js';
 import {hostile,spawnEnemy} from '../game/combat.js';
 import {showBanner,say} from '../game/flow.js';
+import {sfx} from '../audio/sfx.js';
 
 export class StreetScene extends WorldScene{
   constructor(){super('street')}
@@ -21,7 +22,7 @@ export class WarehouseScene extends WorldScene{
     const m=S.map;
     if(!m.cleared&&!hostile()&&!G.p.dead){
       if(m.wave<m.waves.length-1){m.waveDelay-=dt;if(m.waveDelay<=0){m.wave++;m.waveDelay=1.8;
-          const boss=m.wave===m.waves.length-1;showBanner(boss?'LE BOUCHER':'VAGUE '+(m.wave+1)+' / '+m.waves.length,'#ff3b30',1.6);
+          const boss=m.wave===m.waves.length-1;sfx('wave');showBanner(boss?'LE BOUCHER':'VAGUE '+(m.wave+1)+' / '+m.waves.length,'#ff3b30',1.6);
           let first=null;for(const [t,s] of m.waves[m.wave]){const e=spawnEnemy(t,s);first=first||e}
           S.timers.push({t:.7,fn:()=>{if(first&&!first.dead)say(first,boss?'Viande fraîche ! Kage paie bien pour des yeux…':pick(['On va te désosser, choom !','Des pièces détachées !','Ses implants sont à moi !','Chair fraîche !']))}})}}
       else{m.cleared=true;G.runEnd=G.time}

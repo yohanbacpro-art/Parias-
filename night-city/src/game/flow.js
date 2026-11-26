@@ -1,17 +1,19 @@
 import {reduce,rnd,pick,BLOOD} from '../core/util.js';
 import {guy,G,S} from '../core/state.js';
 import {PAL} from '../data/content.js';
-import {syncAuto,setupTouchSpecial} from '../ui.js';
+import {OPT} from '../core/options.js';
+import {sfx} from '../audio/sfx.js';
+import {syncAuto,setupTouchSpecial,renderLegend} from '../ui.js';
 /* ================= FLOW ================= */
 export function startGame(cls){
-  Object.assign(G,{cls,mode:'play',eddies:900,rep:0,q:0,reward:3000,tygerDone:false,auto:false,kills:0,time:0,runStart:0,runEnd:0,
+  Object.assign(G,{cls,mode:'play',eddies:900,rep:0,q:0,reward:3000,tygerDone:false,auto:OPT.autoDefault,kills:0,time:0,runStart:0,runEnd:0,
     ram:10,maxRam:10,sandeT:0,sandeCd:0,owned:['pistol'],weapon:'pistol',mags:{pistol:15},reload:0,reloadMax:1,impl:{},bioCd:0,shard:false,hurtFx:0,sandeFlash:0});
   S.timers=[];S.hitstop=0;S.banner=null;
   const p=guy({player:true,cols:cls==='edge'?PAL.edge:PAL.net,hp:cls==='edge'?110:90,maxHp:cls==='edge'?110:90,weapon:cls==='edge'?'mantis':'wire',gun:'pistol',
     dashCd:0,shootCd:0,comboT:0,combo:0,hackCd:0,key:cls});
   G.p=p;S.scene.scene.start('street'); // la scène construit la carte dans create()
   document.getElementById('title').hidden=true;
-  document.getElementById('lgSpecial').innerHTML=cls==='edge'?'<kbd>SHIFT</kbd> Sandevistan':'<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> piratages';
+  renderLegend();
   setupTouchSpecial();syncAuto();
   S.timers.push({t:2.4,fn:()=>showBanner('ACTE 1 · PIÈCES DÉTACHÉES','#f3e600',2.4)});
 }
@@ -19,7 +21,7 @@ export function startGame(cls){
 // on charge, 0,4 s retour ; le jeu est figé pendant ce temps (G.mode==='trans').
 export function goMap(id,x,y){
   const sc=S.scene;if(!sc||G.mode==='trans')return;G.mode='trans';
-  const cam=sc.cameras.main;
+  const cam=sc.cameras.main;sfx('door');
   cam.once('camerafadeoutcomplete',()=>sc.scene.start(id,{x,y,fade:true}));
   cam.fadeOut(400,0,0,0);
 }
@@ -53,4 +55,4 @@ export function bleed(x,y,z,ang,n,force){for(let i=0;i<n;i++){const a=ang+rnd(-.
 export function gib(e,part,ang){const s=rnd(70,150),a=ang+rnd(-.6,.6);S.parts.push({k:'gib',part,cols:e.cols,x:e.x,y:e.y,z:part==='head'?28:18,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,vz:rnd(90,160),bounce:2})}
 export function stamp(x,y,c,s,v){S.dctx.fillStyle=c;const l=Math.min(4,1+Math.abs(v||0)/70|0);S.dctx.fillRect(x|0,y|0,s>1?2:l,1);if(s>1)S.dctx.fillRect((x|0)+1,(y|0)+1,1,1)}
 export function pool(x,y,r,c){const ry=Math.max(1,Math.floor(r/2));for(let dy=-ry;dy<=ry;dy++){const k=dy/(ry+.5);const hw=Math.round(r*Math.sqrt(Math.max(0,1-k*k)));S.dctx.fillStyle=c;S.dctx.fillRect(Math.round(x-hw),Math.round(y+dy),hw*2,1)}}
-export function addShake(v){if(!reduce)S.shake=Math.max(S.shake,v)}
+export function addShake(v){if(!reduce&&OPT.shake>0)S.shake=Math.max(S.shake,v*OPT.shake)}

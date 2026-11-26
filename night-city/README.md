@@ -19,6 +19,10 @@ Le jeu tourne sous **Phaser 3**, empaqueté par **Vite**.
 
 ## Commandes
 
+Toutes les touches se changent dans **Options** (bouton sous l'écran, ou Échap). La manette est reconnue (disposition Xbox / PlayStation) : stick gauche pour bouger, stick droit pour viser, RT tirer, RB frapper, A dash, X recharger, Y changer d'arme, LB Sandevistan, croix ← ↑ → piratages, B parler, SELECT combat auto, START options.
+
+Par défaut :
+
 | Action | Clavier / souris |
 |---|---|
 | Bouger | ZQSD, WASD ou flèches |
@@ -32,6 +36,7 @@ Le jeu tourne sous **Phaser 3**, empaqueté par **Vite**.
 | Piratages (netrunner) | 1, 2, 3 |
 | Parler / entrer | E |
 | Combat automatique | T |
+| Options (pause) | Échap |
 
 ## Contenu
 

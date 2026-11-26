@@ -50,7 +50,10 @@ Le combat a été **porté, pas réécrit** : la simulation (dégâts, hit-stop,
 | `src/main.js` | configuration Phaser, liste des scènes, `window.ncc` (accès console et tests) |
 | `src/core/util.js` | constantes (`W`, `H`), utilitaires (`rnd`, `clamp`, `shade`, `mk`, `seeded`), polices |
 | `src/core/state.js` | `G` (la partie), `S` (le monde en cours : `map`, `ents`, `parts`, `bullets`, `fx`, `texts`, `timers`, `cam`, `shake`, `hitstop`… et `scene`, `game`), fabrique `guy()` |
-| `src/core/input.js` | clavier (par `e.key`, AZERTY compris), souris via Phaser, `hit` / `held` / `clearPressed` |
+| `src/core/input.js` | clavier (par `e.key`, AZERTY compris), souris via Phaser, manette (`pollPad`) ; `act(action)` / `actHeld(action)` lisent les commandes réassignables |
+| `src/core/options.js` | options du joueur (`OPT` : volume, tremblements, vitesse du texte, combat auto par défaut, commandes), gardées dans `localStorage` |
+| `src/audio/sfx.js` | sons synthétisés en Web Audio (aucun fichier) : `sfx(nom, {x, slow})`, recettes dans `R` |
+| `src/world/path.js` | recherche de chemin A* (grille de 8 px) : `steer(e, tx, ty)` |
 | `src/data/content.js` | données : `PAL`, `WEAP`, `IMPL`, `ET`, `walkerPal` |
 | `src/gfx/pixelctx.js` | `PixelCtx` : la surface `fillStyle` / `globalAlpha` / `fillRect` du Canvas 2D au-dessus d'un `Phaser.Graphics` |
 | `src/render/characters.js` | `drawChar` (personnages dessinés en code, poses, armes orientées), `drawGib`, `drawBust` (portraits), stockage des portraits |
@@ -63,7 +66,7 @@ Le combat a été **porté, pas réécrit** : la simulation (dégâts, hit-stop,
 | `src/scenes/WorldScene.js` | scène générique d'une carte : textures, couches, tri par profondeur, boucle `update` |
 | `src/scenes/maps.js` | une scène par carte (`StreetScene`, `PachinkoScene`, `ClinicScene`, `WarehouseScene`) et leur `logic(dt)` |
 | `src/scenes/BootScene.js`, `TitleScene.js` | attente des polices, écran titre (la rue défile derrière le HTML) |
-| `src/ui.js` | HTML autour du jeu : choix de classe, bouton combat auto, contrôles tactiles |
+| `src/ui.js` | HTML autour du jeu : choix de classe, écran d'options, barre des commandes (générée), bouton combat auto, tactile ; `uiTick()` pour la manette hors jeu |
 | `src/style.css` | style des surcouches HTML |
 
 L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de commandes, tactile) reste du DOM au-dessus du canevas : c'est plus lisible et accessible que du texte dans le canevas, et le portrait se change par un vrai sélecteur de fichier.
@@ -77,6 +80,10 @@ L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de
 - **Profondeur** : un décor a une emprise au sol (`x,y,w,h`) et une hauteur visuelle `fh`. À `y` égal, le décor passe devant le personnage.
 - **Temps** : le Sandevistan ralentit les ennemis, leurs balles et les particules (`slow = 0.18`), pas le joueur. Le hit-stop (`S.hitstop`) gèle la mise à jour quelques centièmes de seconde. La caméra (`S.cam`, `S.shake`) est calculée par le jeu puis appliquée à la caméra Phaser, arrondie au pixel.
 - **Gore** : `applyHit(e, dmg, angle, knockback, heavy, gore)` avec `gore` = 0 (rien), 1 (décapitation), 2 (explosion en morceaux).
+- **Commandes** : ne jamais tester une touche en dur dans le jeu. Une action = une entrée de `ACTIONS` / `DEFAULT_BINDS` (`options.js`), lue par `act('dash')`. Les listes mélangent clavier (`e.key` en minuscules), souris (`mouse0`, `mouse2`, `wheel`) et manette (`pad:a`, `pad:rt`, `pad:up`…). Une touche du clavier ne sert qu'à une action.
+- **Déplacements** : ennemis et combat auto passent par `steer()`. Si la ligne droite vers la cible est libre, `steer` rend la ligne droite (le combat est celui d'avant) ; sinon un chemin A*, recalculé au plus tous les 0,35 s.
+- **Sons** : un événement de combat = un `sfx()` à l'endroit où il se produit, avec `x` pour le panoramique. Pendant le Sandevistan, les sons des ennemis passent `slow:true` (plus graves, plus lents). Ajouter un son = une recette dans `R`, éventuellement un intervalle minimal dans `GAP`.
+- **Pause** : `G.mode==='pause'` pendant les options ; la scène continue de dessiner mais ne met plus le monde à jour.
 - **Modules** : un module ne peut pas réassigner une variable importée. Tout état partagé et réassignable va dans `G` ou `S`, jamais dans un `let` exporté.
 
 ### Fil de l'histoire (`G.q`)
@@ -109,6 +116,12 @@ npm i -D playwright && npx playwright install chromium   # une fois
 npm run build && npm run smoke                           # options : --class=net  --shots=captures  --nohelp
 ```
 
+`tools/a1.cjs` vérifie l'étape A1 : manette simulée, commandes réassignables et options gardées, contournement d'une caisse par le combat auto et par un ennemi (scénario qui échoue sans la recherche de chemin), ligne droite inchangée en terrain dégagé, sons déclenchés.
+
+```bash
+npm run build && node tools/a1.cjs
+```
+
 Par défaut l'épreuve soigne le runner pendant l'arène, pour que la boucle aille au bout. `--nohelp` laisse l'IA se battre seule : on y voit si elle survit, et sinon que l'écran FLATLINE et le retour au titre marchent.
 
 Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `ncc` : `ncc.G.q=2; ncc.G.auto=true; ncc.goMap('warehouse')` lance l'arène en combat auto (il faut d'abord avoir lancé une partie).
@@ -117,4 +130,4 @@ Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `
 
 **Elle est dans [`PLAN.md`](PLAN.md)** : phases, ordre de travail, qui fait quoi, décisions en attente. À lire en début de session.
 
-Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3).
+Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4).
