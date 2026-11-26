@@ -4,13 +4,16 @@ Jeu indie en pixel art dans l'univers de Cyberpunk 2077 (jeu de fan, non commerc
 
 ## Lancer le jeu
 
-Aucun build. Ouvrir `index.html` dans un navigateur, ou servir le dossier :
+Vite + Phaser 3. Node 18 ou plus.
 
 ```bash
-npx serve .        # ou : python3 -m http.server 8000
+npm install
+npm run dev        # serveur de développement, rechargement à chaud
+npm run build      # version publiable dans dist/ (chemins relatifs : GitHub Pages ou n'importe quel hébergeur statique)
+npm run preview    # sert dist/ en local
 ```
 
-Le jeu est aussi déployable tel quel sur GitHub Pages.
+Ouvrir `index.html` directement depuis le disque ne marche plus : il faut passer par Vite.
 
 ## Piliers de design (à respecter)
 
@@ -36,28 +39,43 @@ Le jeu est aussi déployable tel quel sur GitHub Pages.
 
 ## Architecture actuelle
 
-Rendu Canvas 2D, résolution interne **480×270** (vue de dessus 3/4), mise à l'échelle en `image-rendering: pixelated`. Pas de moteur, pas de dépendances.
+**Phaser 3 + Vite, modules ES.** Résolution interne **480×270** (vue de dessus 3/4), `pixelArt:true`, mise à l'échelle `Scale.FIT`. Les polices (Silkscreen, VT323) sont embarquées via `@fontsource`, sans appel réseau.
 
-Les fichiers de `js/` sont des **scripts classiques chargés dans l'ordre** par `index.html`. Ils partagent la même portée globale : une variable `let`/`const` déclarée dans un fichier est visible dans les suivants. **Ne pas** les transformer en modules ES sans faire la migration complète (voir feuille de route).
+Le combat a été **porté, pas réécrit** : la simulation (dégâts, hit-stop, dash, Sandevistan, IA du combat auto, gore) est le code d'origine, au caractère près, à deux différences mécaniques : les variables globales partagées vivent dans `S`, et la logique propre à une carte vit dans sa scène. Le pas de temps est le même (delta brut de l'image, plafonné à 50 ms, `fps.smoothStep:false`).
 
 | Fichier | Contenu |
 |---|---|
-| `00-core.js` | constantes (`W`, `H`), utilitaires (`rnd`, `clamp`, `shade`, `mk`), entrées clavier/souris, données (`PAL`, `WEAP`, `IMPL`, `ET`), état global (`G`, `map`, `ents`, `parts`, `bullets`…), fabrique `guy()` |
-| `10-characters.js` | `drawChar` (sprites des personnages dessinés en code, poses, armes orientées selon la visée), `drawBust` (portraits), stockage des portraits |
-| `20-maps.js` | construction des cartes (`buildStreet`, `buildPachinko`, `buildClinic`, `buildWarehouse`), décors (`addProp`), `loadMap`, collisions (`move`, `solidAt`, `los`) |
-| `30-dialogs.js` | arbres de dialogue `DLGS(key)`, boutiques (`buyWeapon`, `buyImplant`), moteur de dialogue, cadre de portrait |
-| `40-flow.js` | démarrage de partie, transitions (`goMap`), combat de rue, fin d'acte, mort, écrans de résultat, helpers d'effets (sang, gibs, flaques) |
-| `50-combat.js` | ennemis, dégâts (`applyHit`, `kill`, `hurtPlayer`), mêlée, tir, piratages, **IA du combat auto** (`autoInput`), lecture des entrées (`readInput`) |
-| `60-update.js` | mise à jour joueur, ennemis, PNJ, particules, balles, objets ramassables, vagues de l'arène |
-| `70-render.js` | rendu du monde (tri par profondeur `y`), effets, HUD, objectifs |
-| `90-main.js` | boucle principale, écran titre, boutons, contrôles tactiles, démarrage |
+| `src/main.js` | configuration Phaser, liste des scènes, `window.ncc` (accès console et tests) |
+| `src/core/util.js` | constantes (`W`, `H`), utilitaires (`rnd`, `clamp`, `shade`, `mk`, `seeded`), polices |
+| `src/core/state.js` | `G` (la partie), `S` (le monde en cours : `map`, `ents`, `parts`, `bullets`, `fx`, `texts`, `timers`, `cam`, `shake`, `hitstop`… et `scene`, `game`), fabrique `guy()` |
+| `src/core/input.js` | clavier (par `e.key`, AZERTY compris), souris via Phaser, `hit` / `held` / `clearPressed` |
+| `src/data/content.js` | données : `PAL`, `WEAP`, `IMPL`, `ET`, `walkerPal` |
+| `src/gfx/pixelctx.js` | `PixelCtx` : la surface `fillStyle` / `globalAlpha` / `fillRect` du Canvas 2D au-dessus d'un `Phaser.Graphics` |
+| `src/render/characters.js` | `drawChar` (personnages dessinés en code, poses, armes orientées), `drawGib`, `drawBust` (portraits), stockage des portraits |
+| `src/render/render.js` | couches du monde (`drawLow`, `drawEntity`, `drawHigh`), surcouche écran (`drawOverlay` : textes, pluie, vignettes, HUD), `drawFx`, objectifs |
+| `src/world/maps.js` | construction des cartes (`buildStreet`, `buildPachinko`, `buildClinic`, `buildWarehouse`), décors (`addProp`), `loadMap`, collisions (`move`, `solidAt`, `los`) |
+| `src/dialog/dialogs.js` | arbres de dialogue `DLGS(key)`, boutiques, moteur de dialogue (`openDialog`, `dialogTick`), cadre de portrait |
+| `src/game/flow.js` | démarrage, changement de carte (`goMap`), combat de rue, fin d'acte, mort, écrans de résultat, effets (sang, gibs, flaques) |
+| `src/game/combat.js` | ennemis, dégâts (`applyHit`, `kill`, `hurtPlayer`), mêlée, tir, piratages, **IA du combat auto** (`autoInput`), lecture des entrées (`readInput`) |
+| `src/game/update.js` | mise à jour joueur, ennemis, PNJ, particules, balles, objets, caméra |
+| `src/scenes/WorldScene.js` | scène générique d'une carte : textures, couches, tri par profondeur, boucle `update` |
+| `src/scenes/maps.js` | une scène par carte (`StreetScene`, `PachinkoScene`, `ClinicScene`, `WarehouseScene`) et leur `logic(dt)` |
+| `src/scenes/BootScene.js`, `TitleScene.js` | attente des polices, écran titre (la rue défile derrière le HTML) |
+| `src/ui.js` | HTML autour du jeu : choix de classe, bouton combat auto, contrôles tactiles |
+| `src/style.css` | style des surcouches HTML |
+
+L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de commandes, tactile) reste du DOM au-dessus du canevas : c'est plus lisible et accessible que du texte dans le canevas, et le portrait se change par un vrai sélecteur de fichier.
 
 ### Concepts clés
 
-- **Cartes** : chaque carte a un canvas `base` (sol + murs du fond, pré-rendu), un canvas `fg` (premier plan), un canvas `decal` (sang et douilles qui restent au sol), une liste de `props` triés par profondeur avec les personnages, des `solids` (rectangles de collision ; `shot:false` laisse passer les balles), des `doors`, des `npcs`, des `lights` et des `signs` (néons animés).
-- **Profondeur** : tout ce qui est dessiné entre le sol et le premier plan est trié par son `y` au sol. Un décor a une emprise au sol (`x,y,w,h`) et une hauteur visuelle `fh`.
-- **Temps** : le Sandevistan ralentit les ennemis, leurs balles et les particules (`slow = 0.18`), pas le joueur. Le hit-stop gèle la mise à jour quelques centièmes de seconde.
+- **Scènes** : une scène Phaser par carte, clé = id de la carte (`'street'`, `'pachinko'`, `'clinic'`, `'warehouse'`). `goMap(id, x, y)` fait un fondu caméra de 0,4 s, démarre la scène cible, qui construit la carte dans `create()` et refait le fondu inverse. Pendant ce temps `G.mode==='trans'` et rien ne bouge. La scène active est dans `S.scene`.
+- **Cartes** : `buildXxx()` dessine toujours dans des canevas (`base` : sol et murs du fond ; `fg` : premier plan ; un canevas par décor), que la scène transforme en textures Phaser. Une carte a des `props` triés par profondeur avec les personnages, des `solids` (rectangles de collision ; `shot:false` laisse passer les balles), des `doors`, des `npcs`, des `lights` (images en mélange additif) et des `signs` (néons pré-rendus, allumés/éteints).
+- **Couches** (de bas en haut, `DEPTH` dans `WorldScene.js`) : sol → néons → sang au sol (`RenderTexture`, alimentée par `S.dctx`) → lumières → objets, corps, ombres, images fantômes → **décors et personnages triés par `y` au sol** (un `Graphics` par personnage, `depth = 10 + y`) → particules, balles, effets de coups → premier plan → surcouche écran (une `CanvasTexture` 480×270 : textes, pluie, vignettes, HUD).
+- **PixelCtx** : tout le dessin du monde n'utilise que `fillStyle`, `globalAlpha` et `fillRect`. `PixelCtx` rejoue ces appels dans un `Phaser.Graphics`, donc `drawChar`, le sang et les effets sont au pixel près ceux d'avant. C'est le point d'entrée pour les vrais sprites : remplacer, dans `WorldScene.draw()`, le `Graphics` d'un personnage par un `Phaser.Sprite` animé.
+- **Profondeur** : un décor a une emprise au sol (`x,y,w,h`) et une hauteur visuelle `fh`. À `y` égal, le décor passe devant le personnage.
+- **Temps** : le Sandevistan ralentit les ennemis, leurs balles et les particules (`slow = 0.18`), pas le joueur. Le hit-stop (`S.hitstop`) gèle la mise à jour quelques centièmes de seconde. La caméra (`S.cam`, `S.shake`) est calculée par le jeu puis appliquée à la caméra Phaser, arrondie au pixel.
 - **Gore** : `applyHit(e, dmg, angle, knockback, heavy, gore)` avec `gore` = 0 (rien), 1 (décapitation), 2 (explosion en morceaux).
+- **Modules** : un module ne peut pas réassigner une variable importée. Tout état partagé et réassignable va dans `G` ou `S`, jamais dans un `let` exporté.
 
 ### Fil de l'histoire (`G.q`)
 
@@ -76,15 +94,24 @@ Les fichiers de `js/` sont des **scripts classiques chargés dans l'ordre** par 
 - **Une arme** : une entrée dans `WEAP` (dégâts, cadence, chargeur, dispersion, nombre de plombs, vitesse, longueur du sprite, couleur, recul, prix). Yuki la vend automatiquement.
 - **Un implant** : une entrée dans `IMPL`, puis son effet là où il s'applique (cherche `G.impl.`).
 - **Un type d'ennemi** : une entrée dans `ET`, et une palette dans `PAL` si besoin.
-- **Une carte** : une fonction `buildXxx()` qui renvoie `newMap(...)`, enregistrée dans `BUILD`, et une porte (`m.doors`) qui y mène.
+- **Une carte** : une fonction `buildXxx()` qui renvoie `newMap(...)`, enregistrée dans `BUILD` (`src/world/maps.js`) ; une scène `class XxxScene extends WorldScene` avec la même clé dans `src/scenes/maps.js`, ajoutée à la liste `scene` de `src/main.js` ; une porte (`m.doors`) qui y mène. La logique propre au lieu va dans `logic(dt)` de la scène.
 
 ## Tester
 
-Pas de tests automatisés pour l'instant. Pour vérifier un changement, lancer le jeu et jouer la boucle concernée. Avec Playwright, les variables globales sont accessibles directement : par exemple `G.q=2; G.auto=true; goMap('warehouse')` lance l'arène en combat auto.
+`tools/smoke.cjs` joue l'Acte 1 dans Chromium : titre → rue → dialogue de Wakako (contrat accepté) → arène en combat auto → éclat → Kenji → retour dans la rue → appel de Wakako. Il échoue sur toute erreur JavaScript.
+
+```bash
+npm i -D playwright && npx playwright install chromium   # une fois
+npm run build && npm run smoke                           # options : --class=net  --shots=captures  --nohelp
+```
+
+Par défaut l'épreuve soigne le runner pendant l'arène, pour que la boucle aille au bout. `--nohelp` laisse l'IA se battre seule : on y voit si elle survit, et sinon que l'écran FLATLINE et le retour au titre marchent.
+
+Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `ncc` : `ncc.G.q=2; ncc.G.auto=true; ncc.goMap('warehouse')` lance l'arène en combat auto (il faut d'abord avoir lancé une partie).
 
 ## Feuille de route (par priorité)
 
-1. **Migration vers Phaser 3** (ou au minimum vers des modules ES + Vite) : scènes par carte, tilemaps, animations de sprites, sans perdre le feeling actuel du combat.
+1. ~~**Migration vers Phaser 3** + modules ES + Vite, scènes par carte, sans perdre le feeling du combat.~~ **Fait** (0.3). Reste, et ça va avec l'étape 2 : des **tilemaps** (Tiled) à la place des cartes peintes en code, et des **animations de sprites** à la place de `drawChar`. Les deux demandent d'abord des planches de tuiles et de sprites.
 2. **Vrais sprites** : planches de sprites dans `assets/sprites/` (Aseprite), avec des animations par étapes (élan, impact, chute) et des personnages découpés pour le démembrement. C'est ce qui manque le plus pour atteindre le niveau de Domina.
 3. **Sauvegarde** de la partie en cours (sans casser la règle d'une seule vie : la sauvegarde est supprimée à la mort).
 4. **Carte de Night City** quartier par quartier en 2D (Watson, Westbrook, Heywood…), avec d'autres fixers et des contrats générés.

@@ -1,7 +1,7 @@
-'use strict';
-// Night City Contrats — 10-characters.js
+import {shade,clamp} from '../core/util.js';
+import {WEAP} from '../data/content.js';
 /* ================= CHARACTER DRAW ================= */
-function drawChar(g,e,X,Y,mono){
+export function drawChar(g,e,X,Y,mono){
   const c=e.cols,f=e.f>=0?1:-1;
   const C=k=>mono||(k[0]==='#'?k:c[k]);
   const R=(lx,ly,w,h,k)=>{g.fillStyle=C(k);g.fillRect(f>0?X+lx:X-lx-w,Y+ly,w,h)};
@@ -77,11 +77,17 @@ function drawChar(g,e,X,Y,mono){
     if(e.melee==='katana')LINE(hx2,hy2,dx,dy,14,1,'#d8e0f0');
   }
 }
-function shadow(g,x,y,w){g.fillStyle='rgba(0,0,0,.42)';g.fillRect(Math.round(x-w/2),Math.round(y-1),w,3);g.fillRect(Math.round(x-w/2)+2,Math.round(y-2),w-4,5)}
+export function shadow(g,x,y,w){g.fillStyle='rgba(0,0,0,.42)';g.fillRect(Math.round(x-w/2),Math.round(y-1),w,3);g.fillRect(Math.round(x-w/2)+2,Math.round(y-2),w-4,5)}
+
+// Morceau de corps (tête, bras, jambe) : en vol dans la couche haute, puis tamponné au sol.
+export function drawGib(g,q,X,Y){const c=q.cols;X=Math.round(X);Y=Math.round(Y);
+  if(q.part==='head'){g.fillStyle=c.skin;g.fillRect(X-3,Y-5,7,5);g.fillStyle=c.hair;g.fillRect(X-3,Y-5,7,2);g.fillStyle='#8a0018';g.fillRect(X-3,Y-1,7,1);if(c.mask){g.fillStyle='#2b2b2b';g.fillRect(X,Y-3,4,2)}}
+  else if(q.part==='leg'){g.fillStyle=c.pants;g.fillRect(X-4,Y-2,8,3);g.fillStyle=c.boot;g.fillRect(X+4,Y-2,3,3);g.fillStyle='#8a0018';g.fillRect(X-5,Y-2,1,3)}
+  else{g.fillStyle=c.jacket;g.fillRect(X-3,Y-2,6,2);g.fillStyle=c.skin;g.fillRect(X+3,Y-2,2,2);g.fillStyle='#8a0018';g.fillRect(X-4,Y-2,1,2)}}
 
 /* ================= PORTRAITS ================= */
-const CANON={wakako:1,delamain:1};
-function drawBust(g,c,key){
+export const CANON={wakako:1,delamain:1};
+export function drawBust(g,c,key){
   g.clearRect(0,0,48,56);
   const bg=g.createLinearGradient(0,0,0,56);bg.addColorStop(0,'#140f22');bg.addColorStop(1,shade(c.accent||'#2b2342',.35));g.fillStyle=bg;g.fillRect(0,0,48,56);
   for(let y=0;y<56;y+=2){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,y,48,1)}
@@ -107,6 +113,6 @@ function drawBust(g,c,key){
   if(key==='kenji'){P(15,25,3,4,'#5a1018');P(27,29,4,2,'#5a1018');P(27,23,4,2,'#28d8ff')}
   if(key==='edge'||key==='net'){P(33,24,1,6,c.accent);P(33,24,3,1,c.accent)}
 }
-const portraitStore={};
-function getPortrait(key){if(portraitStore[key])return portraitStore[key];try{return localStorage.getItem('ncc-portrait-'+key)}catch(e){return null}}
-function setPortrait(key,data){portraitStore[key]=data;try{localStorage.setItem('ncc-portrait-'+key,data)}catch(e){}}
+export const portraitStore={};
+export function getPortrait(key){if(portraitStore[key])return portraitStore[key];try{return localStorage.getItem('ncc-portrait-'+key)}catch(e){return null}}
+export function setPortrait(key,data){portraitStore[key]=data;try{localStorage.setItem('ncc-portrait-'+key,data)}catch(e){}}

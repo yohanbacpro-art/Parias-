@@ -6,11 +6,16 @@ Jeu de fan, non commercial. Cyberpunk 2077 et ses personnages appartiennent à C
 
 ## Jouer
 
-Ouvre `index.html` dans ton navigateur. Pour le servir en local :
+Il faut Node 18 ou plus.
 
 ```bash
-npx serve .
+npm install
+npm run dev
 ```
+
+Puis ouvre l'adresse affichée (http://localhost:5173). Pour publier : `npm run build`, et mets en ligne le dossier `dist/` (GitHub Pages ou n'importe quel hébergeur statique).
+
+Le jeu tourne sous **Phaser 3**, empaqueté par **Vite**.
 
 ## Commandes
 

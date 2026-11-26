@@ -1,16 +1,18 @@
-'use strict';
-// Night City Contrats — 20-maps.js
+import {mk,seeded,shade,W,H,rnd,clamp,pick} from '../core/util.js';
+import {guy,G,S} from '../core/state.js';
+import {walkerPal,PAL} from '../data/content.js';
+import {showBanner} from '../game/flow.js';
 /* ================= MAPS ================= */
-function newMap(id,w,h){const [base,g]=mk(w,h);const [fg,fgx]=mk(w,h);return {id,w,h,base,g,fg,fgx,solids:[],props:[],doors:[],npcs:[],lights:[],signs:[],spawns:{}}}
-function addProp(m,x,y,w,h,fh,draw,solid=true,shot=true){const [c,g]=mk(w,h+fh);draw(g,w,h,fh);m.props.push({x,y,w,h,fh,c,sy:y+h});if(solid)m.solids.push({x,y,w,h,shot})}
-function block(top,front){return (g,w,h,fh)=>{g.fillStyle=top;g.fillRect(0,0,w,h);g.fillStyle=front;g.fillRect(0,h,w,fh);g.fillStyle=shade(top,1.25);g.fillRect(0,0,w,1);g.fillStyle=shade(front,.7);g.fillRect(0,h+fh-1,w,1)}}
-function car(m,x,y,body,strip){addProp(m,x,y,58,16,12,(g,w,h,fh)=>{
+export function newMap(id,w,h){const [base,g]=mk(w,h);const [fg,fgx]=mk(w,h);return {id,w,h,base,g,fg,fgx,solids:[],props:[],doors:[],npcs:[],lights:[],signs:[],spawns:{}}}
+export function addProp(m,x,y,w,h,fh,draw,solid=true,shot=true){const [c,g]=mk(w,h+fh);draw(g,w,h,fh);m.props.push({x,y,w,h,fh,c,sy:y+h});if(solid)m.solids.push({x,y,w,h,shot})}
+export function block(top,front){return (g,w,h,fh)=>{g.fillStyle=top;g.fillRect(0,0,w,h);g.fillStyle=front;g.fillRect(0,h,w,fh);g.fillStyle=shade(top,1.25);g.fillRect(0,0,w,1);g.fillStyle=shade(front,.7);g.fillRect(0,h+fh-1,w,1)}}
+export function car(m,x,y,body,strip){addProp(m,x,y,58,16,12,(g,w,h,fh)=>{
   g.fillStyle=shade(body,1.15);g.fillRect(2,2,54,h-2);g.fillStyle='#0e0e14';g.fillRect(14,3,30,h-5);g.fillStyle='#2a3a52';g.fillRect(16,4,12,h-7);g.fillRect(30,4,12,h-7);
   g.fillStyle=body;g.fillRect(0,h,58,fh-3);g.fillStyle=strip;g.fillRect(2,h+3,54,1);g.fillStyle='#fff4c0';g.fillRect(55,h+1,3,2);g.fillStyle='#ff2a2a';g.fillRect(0,h+1,2,2);
   g.fillStyle='#050505';g.fillRect(7,h+fh-5,9,5);g.fillRect(42,h+fh-5,9,5)})}
-function lamp(m,x,y){addProp(m,x,y,4,3,62,(g,w,h,fh)=>{g.fillStyle='#2a2638';g.fillRect(1,4,2,fh+h-4);g.fillStyle='#3a3448';g.fillRect(0,2,4,2)});m.fgx.fillStyle='#3a3448';m.fgx.fillRect(x,y-60,12,2);m.fgx.fillStyle='#fff0c0';m.fgx.fillRect(x+7,y-58,5,1);m.lights.push({x:x+9,y:y-56,c:'255,230,170',r:38})}
+export function lamp(m,x,y){addProp(m,x,y,4,3,62,(g,w,h,fh)=>{g.fillStyle='#2a2638';g.fillRect(1,4,2,fh+h-4);g.fillStyle='#3a3448';g.fillRect(0,2,4,2)});m.fgx.fillStyle='#3a3448';m.fgx.fillRect(x,y-60,12,2);m.fgx.fillStyle='#fff0c0';m.fgx.fillRect(x+7,y-58,5,1);m.lights.push({x:x+9,y:y-56,c:'255,230,170',r:38})}
 
-function buildStreet(){
+export function buildStreet(){
   const m=newMap('street',1400,440);const g=m.g,r=seeded(11);m.kind='street';m.name='JAPANTOWN · WESTBROOK';m.rain=true;
   let gr=g.createLinearGradient(0,0,0,150);gr.addColorStop(0,'#07051a');gr.addColorStop(1,'#3a1238');g.fillStyle=gr;g.fillRect(0,0,m.w,150);
   let x=0;while(x<m.w){const bw=10+r()*26|0,bh=40+r()*80|0;g.fillStyle=r()<.5?'#140f26':'#170f2a';g.fillRect(x,150-bh-40,bw,bh+40);
@@ -68,13 +70,13 @@ function buildStreet(){
   m.spawns.start={x:60,y:176};
   return m;
 }
-function interiorShell(m,wallCol,floorDraw,wallH){
+export function interiorShell(m,wallCol,floorDraw,wallH){
   const g=m.g;floorDraw(g);g.fillStyle=wallCol;g.fillRect(0,0,m.w,wallH);g.fillStyle=shade(wallCol,.6);g.fillRect(0,wallH-3,m.w,3);
   g.fillStyle=shade(wallCol,.5);g.fillRect(0,0,10,m.h);g.fillRect(m.w-10,0,10,m.h);
   m.fgx.fillStyle=shade(wallCol,.45);m.fgx.fillRect(0,m.h-8,m.w,8);
   m.solids.push({x:0,y:0,w:m.w,h:wallH,shot:true},{x:0,y:0,w:10,h:m.h,shot:true},{x:m.w-10,y:0,w:10,h:m.h,shot:true},{x:0,y:m.h-6,w:m.w,h:6,shot:true});
 }
-function buildPachinko(){
+export function buildPachinko(){
   const m=newMap('pachinko',480,280);m.kind='interior';m.name='SALON DE PACHINKO OKADA';const r=seeded(3);
   interiorShell(m,'#3a1020',g=>{for(let y=0;y<280;y+=8)for(let x=0;x<480;x+=8){g.fillStyle=((x+y)/8)%2?'#4a1020':'#3a0c1a';g.fillRect(x,y,8,8)}
     for(let y=4;y<280;y+=16)for(let x=4;x<480;x+=16){g.fillStyle='#8a6a20';g.fillRect(x,y,2,2)}},80);
@@ -98,7 +100,7 @@ function buildPachinko(){
   m.doors.push({x:216,y:262,w:48,h:12,to:'street',sx:415,sy:172,label:'SORTIR'});
   m.spawns.start={x:240,y:250};return m;
 }
-function buildClinic(){
+export function buildClinic(){
   const m=newMap('clinic',400,270);m.kind='interior';m.name='CLINIQUE ISHIKAWA';const r=seeded(9);
   interiorShell(m,'#1e2c2c',g=>{for(let y=0;y<270;y+=10)for(let x=0;x<400;x+=10){g.fillStyle=((x+y)/10)%2?'#8a9894':'#7a8884';g.fillRect(x,y,10,10)}
     for(let i=0;i<14;i++){g.fillStyle='#5a3a3a';g.fillRect(r()*400|0,90+r()*170|0,2+r()*5|0,1+r()*2|0)}},76);
@@ -112,7 +114,7 @@ function buildClinic(){
   m.doors.push({x:176,y:252,w:48,h:12,to:'street',sx:777,sy:172,label:'SORTIR'});
   m.spawns.start={x:200,y:236};return m;
 }
-function buildWarehouse(){
+export function buildWarehouse(){
   const m=newMap('warehouse',640,420);m.kind='arena';m.name='ENTREPÔT DES DÉSOSSEURS · KABUKI';const r=seeded(5);
   interiorShell(m,'#1d1516',g=>{g.fillStyle='#181312';g.fillRect(0,0,640,420);for(let x=0;x<640;x+=32){g.fillStyle='#120e0d';g.fillRect(x,0,1,420)}for(let y=0;y<420;y+=24){g.fillStyle='#120e0d';g.fillRect(0,y,640,1)}
     for(let i=0;i<60;i++){g.fillStyle=r()<.5?'#100c0b':'#26100f';g.fillRect(r()*640|0,90+r()*320|0,2+r()*10|0,1+r()*3|0)}
@@ -137,19 +139,21 @@ function buildWarehouse(){
   m.wave=-1;m.waveDelay=1.6;m.cleared=false;
   return m;
 }
-const BUILD={street:buildStreet,pachinko:buildPachinko,clinic:buildClinic,warehouse:buildWarehouse};
+export const BUILD={street:buildStreet,pachinko:buildPachinko,clinic:buildClinic,warehouse:buildWarehouse};
 
-function loadMap(id,sx,sy){
-  const m=BUILD[id]();map=m;const [dc,dg]=mk(m.w,m.h);m.decal=dc;dctx=dg;
+export function loadMap(id,sx,sy){
+  // Construit la carte (données + canevas pré-rendus). La scène Phaser en tire ensuite ses textures,
+  // et fournit S.dctx (la couche de sang et de douilles qui reste au sol).
+  const m=BUILD[id]();S.map=m;
   const p=G.p;p.x=sx??m.spawns.start.x;p.y=sy??m.spawns.start.y;p.st='idle';p.vx=p.vy=0;p.z=0;
-  ents=[p,...m.npcs];parts=[];fx=[];bullets=[];texts=[];ghosts=[];pickups=[];
-  cam.x=clamp(p.x-W/2,0,Math.max(0,m.w-W));cam.y=clamp(p.y-H/2-14,0,Math.max(0,m.h-H));
+  S.ents=[p,...m.npcs];S.parts=[];S.fx=[];S.bullets=[];S.texts=[];S.ghosts=[];S.pickups=[];
+  S.cam.x=clamp(p.x-W/2,0,Math.max(0,m.w-W));S.cam.y=clamp(p.y-H/2-14,0,Math.max(0,m.h-H));
   showBanner(m.name,'#ffffff',2);
-  rain=[];if(m.rain)for(let i=0;i<130;i++)rain.push({x:rnd(0,W),y:rnd(0,H),s:rnd(170,250),l:rnd(3,7)});
+  S.rain=[];if(m.rain)for(let i=0;i<130;i++)S.rain.push({x:rnd(0,W),y:rnd(0,H),s:rnd(170,250),l:rnd(3,7)});
 }
 
 /* ================= COLLISION ================= */
-function solidAt(x,y,shot){for(const s of map.solids){if(shot&&!s.shot)continue;if(x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)return s}return null}
-function boxHit(x,y,rx){for(const s of map.solids)if(x+rx>s.x&&x-rx<s.x+s.w&&y+2>s.y&&y-3<s.y+s.h)return true;return x<rx||x>map.w-rx||y<4||y>map.h-4}
-function move(e,dx,dy){const rx=e.big?7:5;if(dx&&!boxHit(e.x+dx,e.y,rx))e.x+=dx;else if(dx)e.vx=0;if(dy&&!boxHit(e.x,e.y+dy,rx))e.y+=dy;else if(dy)e.vy=0}
-function los(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d/5);for(let i=1;i<n;i++){const k=i/n;if(solidAt(x1+(x2-x1)*k,y1+(y2-y1)*k,true))return false}return true}
+export function solidAt(x,y,shot){for(const s of S.map.solids){if(shot&&!s.shot)continue;if(x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)return s}return null}
+export function boxHit(x,y,rx){for(const s of S.map.solids)if(x+rx>s.x&&x-rx<s.x+s.w&&y+2>s.y&&y-3<s.y+s.h)return true;return x<rx||x>S.map.w-rx||y<4||y>S.map.h-4}
+export function move(e,dx,dy){const rx=e.big?7:5;if(dx&&!boxHit(e.x+dx,e.y,rx))e.x+=dx;else if(dx)e.vx=0;if(dy&&!boxHit(e.x,e.y+dy,rx))e.y+=dy;else if(dy)e.vy=0}
+export function los(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d/5);for(let i=1;i<n;i++){const k=i/n;if(solidAt(x1+(x2-x1)*k,y1+(y2-y1)*k,true))return false}return true}

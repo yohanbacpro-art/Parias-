@@ -1,7 +1,11 @@
-'use strict';
-// Night City Contrats — 30-dialogs.js
+import {mk} from '../core/util.js';
+import {G,S} from '../core/state.js';
+import {clearPressed,mouse,hit} from '../core/input.js';
+import {PAL,WEAP,IMPL} from '../data/content.js';
+import {drawBust,getPortrait,setPortrait,CANON} from '../render/characters.js';
+import {goMap,startStreetFight,endAct1,floatText} from '../game/flow.js';
 /* ================= DIALOGS ================= */
-function DLGS(key){
+export function DLGS(key){
   const wk='Wakako Okada';
   if(key==='wakako'){
     if(G.q>=1&&G.q<=3)return {n:{a:{who:wk,text:"Le gamin attend. Moi aussi. Et le thé refroidit."}}};
@@ -72,32 +76,33 @@ function DLGS(key){
     b:{who:'Kenji Mori',text:"Ils parlaient de mes yeux. Le gros, là, le Boucher… il disait qu'un client les attendait.",next:'c'},
     c:{who:'Kenji Mori',text:"C'est des protos, mec. Mon père bosse chez Kiroshi. Il me les a posés en douce.",choices:[{t:"Qui est le client ?",go:'d'},{t:"On en parle plus tard. On se tire.",go:'end'}]},
     d:{who:'Kenji Mori',text:"J'en sais rien ! Ils disaient juste « Kage ». Kage veut ses yeux."}},
-    after:()=>{G.q=4;G.eddies+=G.reward;G.rep+=20;goMap('street',1300,300);timers.push({t:1.3,fn:()=>openDialog('call',{key:'wakako',cols:PAL.wakako,name:'Wakako Okada'})})}};
+    after:()=>{G.q=4;G.eddies+=G.reward;G.rep+=20;goMap('street',1300,300);S.timers.push({t:1.3,fn:()=>openDialog('call',{key:'wakako',cols:PAL.wakako,name:'Wakako Okada'})})}};
   if(key==='call')return {n:{a:{who:'Wakako Okada · appel',text:`Le gamin est vivant. Bien. ${G.reward} eddies sur ton compte.`,next:'b'},b:{who:'Wakako Okada · appel',text:"Le Boucher avait un éclat, je me trompe ? Passe me voir. Pas au téléphone."}}};
 }
-function buyWeapon(k){const w=WEAP[k];if(G.owned.includes(k))return 'a2';if(G.eddies<w.price)return 'poor';G.eddies-=w.price;G.owned.push(k);G.mags[k]=w.mag;G.weapon=k;G.p.gun=k;return 'ok'}
-function buyImplant(k){const i=IMPL[k];if(G.impl[k])return 'a2';if(G.eddies<i.price)return 'poor';G.eddies-=i.price;G.impl[k]=true;if(k==='deck2'){G.maxRam=14;G.ram=14}return 'ok'}
+export function buyWeapon(k){const w=WEAP[k];if(G.owned.includes(k))return 'a2';if(G.eddies<w.price)return 'poor';G.eddies-=w.price;G.owned.push(k);G.mags[k]=w.mag;G.weapon=k;G.p.gun=k;return 'ok'}
+export function buyImplant(k){const i=IMPL[k];if(G.impl[k])return 'a2';if(G.eddies<i.price)return 'poor';G.eddies-=i.price;G.impl[k]=true;if(k==='deck2'){G.maxRam=14;G.ram=14}return 'ok'}
 
-const dlg=document.getElementById('dlg'),dName=document.getElementById('dlgName'),dText=document.getElementById('dlgText'),dCh=document.getElementById('dlgChoices'),dHint=document.getElementById('dlgHint');
-const pimg=document.getElementById('pimg'),pcap=document.getElementById('pcap'),pfile=document.getElementById('pfile');
+const pcv=document.getElementById('portrait'),pctx=pcv.getContext('2d');pctx.imageSmoothingEnabled=false;
+export const dlg=document.getElementById('dlg'),dName=document.getElementById('dlgName'),dText=document.getElementById('dlgText'),dCh=document.getElementById('dlgChoices'),dHint=document.getElementById('dlgHint');
+export const pimg=document.getElementById('pimg'),pcap=document.getElementById('pcap'),pfile=document.getElementById('pfile');
 let D=null;
-function openDialog(key,npc){const tree=DLGS(key);if(!tree)return;G.mode='dialog';D={tree,npc,node:null,shown:0,choices:[]};dlg.hidden=false;pressed={};mouse.l=mouse.r=false;showPortrait(npc);goNode(Object.keys(tree.n)[0])}
-function goNode(id){
+export function openDialog(key,npc){const tree=DLGS(key);if(!tree)return;G.mode='dialog';D={tree,npc,node:null,shown:0,choices:[]};dlg.hidden=false;clearPressed();mouse.l=mouse.r=false;showPortrait(npc);goNode(Object.keys(tree.n)[0])}
+export function goNode(id){
   if(typeof id==='function')id=id();
   const prev=D.node;if(id==='end'||!id){closeDialog(prev);return}
   const n=D.tree.n[id];D.node=n;D.shown=0;if(n.fx)n.fx();
   dName.textContent=n.who||'';dText.textContent='';dText.className=n.narr?'narr':'';dCh.innerHTML='';dHint.hidden=true;
 }
-function showChoices(){
+export function showChoices(){
   const n=D.node;dCh.innerHTML='';
   const ch=typeof n.choices==='function'?n.choices():n.choices;D.choices=ch||[];
   if(ch){ch.forEach((c,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+c.t;b.id='ch'+i;if(c.off)b.className='off';b.onclick=()=>pickChoice(i);dCh.appendChild(b)});dHint.hidden=true}else dHint.hidden=false;
 }
-function pickChoice(i){const c=D.choices[i];if(!c)return;if(c.fx)c.fx();goNode(c.go)}
-function advance(){const n=D.node;if(D.shown<n.text.length){D.shown=n.text.length;dText.textContent=n.text;showChoices();return}if(n.choices)return;if(n.next)goNode(n.next);else closeDialog(n)}
-function closeDialog(n){dlg.hidden=true;const tree=D.tree;D=null;G.mode='play';pressed={};if(n&&n.after)n.after();else if(tree.after)tree.after()}
+export function pickChoice(i){const c=D.choices[i];if(!c)return;if(c.fx)c.fx();goNode(c.go)}
+export function advance(){const n=D.node;if(D.shown<n.text.length){D.shown=n.text.length;dText.textContent=n.text;showChoices();return}if(n.choices)return;if(n.next)goNode(n.next);else closeDialog(n)}
+export function closeDialog(n){dlg.hidden=true;const tree=D.tree;D=null;G.mode='play';clearPressed();if(n&&n.after)n.after();else if(tree.after)tree.after()}
 dlg.addEventListener('click',e=>{if(!e.target.closest('button')&&D)advance()});
-function showPortrait(npc){
+export function showPortrait(npc){
   const key=npc&&npc.key||'x';D.pkey=key;const data=getPortrait(key);
   drawBust(pctx,npc&&npc.cols||{jacket:'#2b2342',skin:'#c98f6e',hair:'#111111',accent:'#ffb000'},key);
   if(data){pimg.src=data;pimg.hidden=false;pcap.textContent="Changer l'image"}else{pimg.hidden=true;pcap.textContent=CANON[key]?'Ajouter un portrait':"Changer l'image"}
@@ -106,3 +111,13 @@ document.getElementById('pframe').addEventListener('click',()=>{pfile.value='';p
 pfile.addEventListener('change',()=>{const f=pfile.files&&pfile.files[0];if(!f||!D)return;const key=D.pkey;const rd=new FileReader();
   rd.onload=()=>{const im=new Image();im.onload=()=>{const [c,g]=mk(192,224);g.imageSmoothingEnabled=true;const s=Math.max(192/im.width,224/im.height);const w=im.width*s,h=im.height*s;g.drawImage(im,(192-w)/2,(224-h)/3,w,h);
     const data=c.toDataURL('image/jpeg',.85);setPortrait(key,data);if(D&&D.pkey===key){pimg.src=data;pimg.hidden=false;pcap.textContent="Changer l'image"}};im.src=rd.result};rd.readAsDataURL(f)});
+
+// Appelé à chaque image par la scène tant qu'un dialogue est ouvert : texte qui défile, E pour avancer,
+// 1 à 7 (ou & é " ' ( - è en AZERTY sans Maj) pour choisir.
+const CHK=['&','é','"',"'",'(','-','è'];
+export function dialogTick(dt){
+  if(!D)return;const n=D.node;
+  if(D.shown<n.text.length){D.shown=Math.min(n.text.length,D.shown+dt*55);dText.textContent=n.text.slice(0,D.shown|0);if(D.shown>=n.text.length)showChoices()}
+  if(hit('e','enter',' '))advance();
+  for(let i=0;i<7;i++)if(D&&hit(String(i+1),CHK[i])&&D.shown>=D.node.text.length)pickChoice(i);
+}

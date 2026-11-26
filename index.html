@@ -4,17 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Night City Contrats</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="wrap">
-  <canvas id="game" width="480" height="270" aria-label="Écran de jeu"></canvas>
+  <!-- Le canevas de jeu (#game) est créé par Phaser dans #wrap. -->
 
   <div id="title" class="ov">
     <div class="title-box">
-      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.2 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
+      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.3 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
       <div class="classes">
         <button class="cls" data-c="edge" id="cEdge" aria-pressed="false">
           <h3>EDGERUNNER</h3>
@@ -83,14 +80,6 @@
     <button data-k=" ">DASH</button>
   </div>
 </div>
-<script src="js/00-core.js"></script>
-<script src="js/10-characters.js"></script>
-<script src="js/20-maps.js"></script>
-<script src="js/30-dialogs.js"></script>
-<script src="js/40-flow.js"></script>
-<script src="js/50-combat.js"></script>
-<script src="js/60-update.js"></script>
-<script src="js/70-render.js"></script>
-<script src="js/90-main.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
