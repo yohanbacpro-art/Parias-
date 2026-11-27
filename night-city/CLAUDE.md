@@ -40,8 +40,10 @@ Ouvrir `index.html` directement depuis le disque ne marche plus : il faut passer
 ## Droits et images
 
 - N'intégrer **aucune** illustration officielle de CD Projekt ou d'autres ayants droit dans le dépôt.
-- Les portraits des personnages canon sont des silhouettes : le joueur y met ses propres images en cliquant sur le cadre du portrait pendant un dialogue. Elles restent dans son navigateur (localStorage, clé `ncc-portrait-<key>`).
-- Les personnages inventés pour le jeu (Kenji Mori, Doc Ishikawa, Yuki, le Boucher…) ont des portraits pixel art générés par `drawBust`.
+- **Portraits peints** : images fournies par Yohan (pas des illustrations officielles), recadrées en 240×280 dans `src/assets/portraits/<clé>.jpg`. Un fichier = un portrait, repris automatiquement par `src/render/portraits.js` ; un PNJ prend celui de sa clé `key` (alias dans `ALIAS`, par exemple `doc` → `ishikawa`). Pour un personnage canon, choisir l'image la plus fidèle à l'œuvre ; pour un personnage de `STORY.md`, la plus fidèle à sa description (âge, rôle). Ne pas ajouter d'image qui contredit la bible.
+- Sans portrait peint, le jeu dessine un buste pixel art (`drawBust`) ou une silhouette pour un personnage canon (`CANON`).
+- Le joueur peut toujours remplacer un portrait en cliquant sur le cadre pendant un dialogue : son image reste dans son navigateur (localStorage, clé `ncc-portrait-<key>`) et passe avant celle du jeu.
+- Fond de l'écran titre : `src/assets/titre-ville.jpg`.
 
 ## Architecture actuelle
 

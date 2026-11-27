@@ -5,6 +5,7 @@ import {OPT} from '../core/options.js';
 import {sfx} from '../audio/sfx.js';
 import {PAL,WEAP,IMPL} from '../data/content.js';
 import {drawBust,getPortrait,setPortrait,CANON} from '../render/characters.js';
+import {builtinPortrait} from '../render/portraits.js';
 import {goMap,startStreetFight,endAct1,floatText} from '../game/flow.js';
 /* ================= DIALOGS ================= */
 export function DLGS(key){
@@ -106,7 +107,7 @@ export function advance(){const n=D.node;if(D.shown<n.text.length){D.shown=n.tex
 export function closeDialog(n){dlg.hidden=true;const tree=D.tree;D=null;G.mode='play';clearPressed();if(n&&n.after)n.after();else if(tree.after)tree.after()}
 dlg.addEventListener('click',e=>{if(!e.target.closest('button')&&D)advance()});
 export function showPortrait(npc){
-  const key=npc&&npc.key||'x';D.pkey=key;const data=getPortrait(key);
+  const key=npc&&npc.key||'x';D.pkey=key;const data=getPortrait(key)||builtinPortrait(key);
   drawBust(pctx,npc&&npc.cols||{jacket:'#2b2342',skin:'#c98f6e',hair:'#111111',accent:'#ffb000'},key);
   if(data){pimg.src=data;pimg.hidden=false;pcap.textContent="Changer l'image"}else{pimg.hidden=true;pcap.textContent=CANON[key]?'Ajouter un portrait':"Changer l'image"}
 }

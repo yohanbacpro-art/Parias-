@@ -6,8 +6,10 @@ import {OPT,ACTIONS,saveOpt,resetBinds,rebind,keyName} from './core/options.js';
 import {sfx,setVolume,unlockAudio} from './audio/sfx.js';
 import {startGame,continueGame,toTitle} from './game/flow.js';
 import {loadSave,describeSave} from './game/save.js';
+import {builtinPortrait} from './render/portraits.js';
 
 /* ================= UI ================= */
+for(const img of document.querySelectorAll('img[data-portrait]'))img.src=builtinPortrait(img.dataset.portrait)||'';
 const startBtn=document.getElementById('startBtn');let chosen=null;
 for(const b of document.querySelectorAll('.cls'))b.addEventListener('click',()=>{chosen=b.dataset.c;for(const o of document.querySelectorAll('.cls'))o.setAttribute('aria-pressed',o===b?'true':'false');startBtn.disabled=false;startBtn.focus()});
 // Une partie en cours ne s'efface pas sur un seul clic : il faut confirmer.

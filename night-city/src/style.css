@@ -20,7 +20,11 @@ body{background:var(--void);color:var(--ink);font-family:var(--f-term);font-size
 .logo{font-family:var(--f-pixel);font-weight:700;color:var(--neon);font-size:clamp(20px,4.2vw,44px);line-height:1;letter-spacing:.02em;text-shadow:2px 0 var(--pink),-2px 0 var(--cyan);margin:0}
 .logo small{display:block;font-size:.34em;color:var(--dim);text-shadow:none;letter-spacing:.2em;margin-top:6px;font-weight:400}
 .classes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cls{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cls{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--panel);padding:8px;display:grid;grid-template-columns:clamp(64px,22%,120px) minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+.cls-img{width:100%;aspect-ratio:6/7;object-fit:cover;display:block;border:1px solid var(--line);filter:saturate(.9)}
+.cls[aria-pressed="true"] .cls-img{filter:none}
+.cls-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+#title{background:linear-gradient(180deg,rgba(7,6,13,.55),rgba(7,6,13,.88) 70%),url('./assets/titre-ville.jpg') center 30%/cover no-repeat}
 .cls:hover,.cls:focus-visible,.cls[aria-pressed="true"]{border-color:var(--neon);box-shadow:inset 0 0 0 1px var(--neon)}
 .cls[data-c="net"]:hover,.cls[data-c="net"]:focus-visible,.cls[data-c="net"][aria-pressed="true"]{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
 .cls h3{margin:0;font-family:var(--f-pixel);font-size:15px;color:var(--neon);letter-spacing:.06em}

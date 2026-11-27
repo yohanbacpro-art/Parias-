@@ -113,6 +113,14 @@ Méthode, pour chaque acte : Claude écrit le **déroulé** (missions, scènes, 
 - **Équipe** : on pourra recruter des coéquipiers.
 - **Histoire** : la bible `STORY.md` de Yohan fait référence. Les dialogues s'écrivent dans le code du jeu, d'après les déroulés d'actes validés par Yohan.
 
+## Images de Yohan
+
+Planches fournies par Yohan, recadrées dans `src/assets/portraits/` :
+- **en jeu** : Wakako, Ishikawa (le Doc), Yuki ; portraits des cartes de classe ; fond de l'écran titre ;
+- **prêts pour la suite** : Regina Jones, Padre, Rogue, le Français, Cole Jackson, Caleb Doom, Reiko, Moth, Dusty, Lucy, le Boucher ;
+- **rivaux proposés sur la planche « Rivaux edgerunners »** (Vargas « Reaper », Kaze, Ricko « Blitz », Ivana « Razor », Silas « Onyx ») : portraits gardés, mais ces personnages ne sont pas dans `STORY.md`. **À décider avec Yohan** : les ajouter à l'histoire (rivaux, chasseurs de prime, équipes concurrentes) ou non.
+- Écartés : les images qui contredisent la bible (Ishikawa en cadre d'Arasaka, le Français en fixer, le Boucher chez les Tyger Claws, Kenji adulte). Aucun portrait ne montre un Kenji de 19 ans : il garde son buste pixel art.
+
 ## Décisions à prendre
 
 1. **Taille des personnages.** Aujourd'hui ils font environ 25 px de haut dans un écran de 480×270 : trop petit pour lire des vêtements. Piste : 40 à 48 px, éventuellement avec un écran de 640×360. À trancher sur une scène d'essai que Claude prépare.
