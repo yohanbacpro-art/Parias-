@@ -14,7 +14,7 @@ export const DEFAULT_BINDS={
   special:['shift','v','pad:lb'],hack1:['1','&','pad:left'],hack2:['2','é','pad:up'],hack3:['3','"','pad:right'],
   use:['e','enter','pad:b'],auto:['t','tab','pad:back'],options:['escape','pad:start'],
 };
-const DEF={volume:.7,shake:1,textSpeed:55,autoDefault:false};
+const DEF={volume:.7,shake:1,textSpeed:55,autoDefault:false,paintedSprites:true};
 function load(){
   let o={};try{o=JSON.parse(localStorage.getItem('ncc-options'))||{}}catch(e){o={}}
   const binds={};for(const [a] of ACTIONS)binds[a]=Array.isArray(o.binds&&o.binds[a])?o.binds[a]:[...DEFAULT_BINDS[a]];

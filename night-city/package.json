@@ -1,7 +1,7 @@
 {
   "name": "night-city-contrats",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Jeu de fan en pixel art dans l'univers de Cyberpunk 2077 (non commercial).",
   "type": "module",
   "scripts": {

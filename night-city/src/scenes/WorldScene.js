@@ -15,6 +15,8 @@ import {dialogTick} from '../dialog/dialogs.js';
 import {drawLow,drawEntity,drawHigh,drawOverlay} from '../render/render.js';
 import {PixelCtx} from '../gfx/pixelctx.js';
 import {saveGame,restoreMap} from '../game/save.js';
+import {RigView,rigFor,rigKey} from '../render/rigs.js';
+const GIB_PART={head:'tete',arm:'brasArriere',leg:'jambeG'};
 
 // Ordre d'empilement. Tout ce qui est entre SORT et HIGH est trié par y au sol.
 export const DEPTH={base:0,signs:1,decal:2,lights:3,low:4,sort:10,high:5000,fg:5001,overlay:5002};
@@ -59,7 +61,7 @@ export class WorldScene extends Phaser.Scene{
     this.add.image(0,0,tex(m.fg)).setOrigin(0).setDepth(DEPTH.fg);
     this.low=new PixelCtx(this.add.graphics().setDepth(DEPTH.low));
     this.high=new PixelCtx(this.add.graphics().setDepth(DEPTH.high));
-    this.views=new Map();
+    this.views=new Map();this.rigs=new Map();this.gibs=new Map();S.stamps=[];
     const ok=`overlay#${++uid}`;this.ov=this.textures.createCanvas(ok,W,H);this.texKeys.push(ok);
     this.add.image(0,0,ok).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overlay);
     bindPointer(this);
@@ -85,11 +87,25 @@ export class WorldScene extends Phaser.Scene{
     if(this.decalDirty){this.decal.draw(this.decalG);this.decalG.clear();this.decalDirty=false}
     for(const {l,img} of this.lightImgs){let a=.2;if(l.fl)a*=Math.sin(G.time*3+l.x)>-.2?1:.3;img.setAlpha(a)}
     this.low.clear();drawLow(this.low);
+    // Pantins (personnages peints) : un Container par personnage, vivant ou mort.
+    const seenRig=new Set();
+    for(const e of S.ents){if(e.invisible)continue;const rn=rigFor(e);if(!rn)continue;seenRig.add(e);
+      let rv=this.rigs.get(e);if(!rv||rv.name!==rn){if(rv)rv.destroy();rv=new RigView(this,rn);this.rigs.set(e,rv)}
+      rv.update(e,e.dead?DEPTH.low-.5:DEPTH.sort+e.y-.002)}
+    for(const [e,rv] of this.rigs)if(!seenRig.has(e)){rv.destroy();this.rigs.delete(e)}
     const seen=new Set();
     for(const e of S.ents){if(e.dead||e.invisible)continue;seen.add(e);
       let v=this.views.get(e);if(!v){v=new PixelCtx(this.add.graphics());this.views.set(e,v)}
-      v.clear();drawEntity(v,e);v.g.setDepth(DEPTH.sort+e.y-.001)}// à y égal, le décor passe devant
+      v.clear();drawEntity(v,e,this.rigs.get(e));v.g.setDepth(DEPTH.sort+e.y-.001)}// à y égal, le décor passe devant
     for(const [e,v] of this.views)if(!seen.has(e)){v.g.destroy();this.views.delete(e)}
+    // Morceaux de pantin qui volent (décapitation, fusil à pompe), puis tamponnés au sol.
+    const seenGib=new Set();
+    for(const q of S.parts){if(q.k!=='gib'||!q.rig)continue;seenGib.add(q);
+      let img=this.gibs.get(q);if(!img){img=this.add.image(0,0,rigKey(q.rig,GIB_PART[q.part])).setDepth(DEPTH.high-1);this.gibs.set(q,img)}
+      q.r=(q.r||0)+(q.vx>=0?.22:-.22);img.setPosition(Math.round(q.x),Math.round(q.y-q.z)).setRotation(q.r)}
+    for(const [q,img] of this.gibs)if(!seenGib.has(q)){img.destroy();this.gibs.delete(q)}
+    while(S.stamps.length){const st=S.stamps.shift(),key=rigKey(st.rig,GIB_PART[st.part]);
+      if(this.textures.exists(key)){const im=this.make.image({x:st.x,y:st.y-1,key},false).setRotation(st.r);this.decal.draw(im);im.destroy()}}
     this.high.clear();drawHigh(this.high);
     drawOverlay(this.ov.context,cx,cy);this.ov.refresh();
   }

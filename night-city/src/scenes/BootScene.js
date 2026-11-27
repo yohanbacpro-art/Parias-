@@ -2,8 +2,10 @@
 import Phaser from 'phaser';
 import {PF} from '../core/util.js';
 import {S} from '../core/state.js';
+import {preloadRigs} from '../render/rigs.js';
 export class BootScene extends Phaser.Scene{
   constructor(){super({key:'boot'})}
+  preload(){preloadRigs(this)}
   create(){
     S.scene=this;
     const fonts=document.fonts&&document.fonts.load?Promise.all([document.fonts.load(PF),document.fonts.load('700 16px Silkscreen')]):Promise.resolve();

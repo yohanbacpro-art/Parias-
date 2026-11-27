@@ -2,6 +2,7 @@ import {reduce,rnd,pick,BLOOD} from '../core/util.js';
 import {guy,G,S} from '../core/state.js';
 import {PAL} from '../data/content.js';
 import {OPT} from '../core/options.js';
+import {rigFor} from '../render/rigs.js';
 import {saveGame,deleteSave,loadSave,runnerFrom} from './save.js';
 import {sfx} from '../audio/sfx.js';
 import {syncAuto,setupTouchSpecial,renderLegend} from '../ui.js';
@@ -66,7 +67,7 @@ export function showBanner(t,c,d){S.banner={t,c,life:d||1.6,age:0}}
 export function floatText(e,t,c){S.texts.push({x:e.x,y:e.y,z:40,t,c,age:0,life:.9})}
 export function say(e,t){S.texts.push({x:e.x,y:e.y,z:44,t,c:'#ffffff',age:0,life:2.2,bubble:true})}
 export function bleed(x,y,z,ang,n,force){for(let i=0;i<n;i++){const a=ang+rnd(-.7,.7),s=rnd(30,170)*(force||1);S.parts.push({k:'blood',x,y:y+rnd(-2,2),z:z+rnd(-4,4),vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,vz:rnd(-10,140),c:pick(BLOOD),s:Math.random()<.25?2:1})}}
-export function gib(e,part,ang){const s=rnd(70,150),a=ang+rnd(-.6,.6);S.parts.push({k:'gib',part,cols:e.cols,x:e.x,y:e.y,z:part==='head'?28:18,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,vz:rnd(90,160),bounce:2})}
+export function gib(e,part,ang){const s=rnd(70,150),a=ang+rnd(-.6,.6);S.parts.push({k:'gib',part,cols:e.cols,rig:rigFor(e),x:e.x,y:e.y,z:part==='head'?28:18,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,vz:rnd(90,160),bounce:2})}
 export function stamp(x,y,c,s,v){S.dctx.fillStyle=c;const l=Math.min(4,1+Math.abs(v||0)/70|0);S.dctx.fillRect(x|0,y|0,s>1?2:l,1);if(s>1)S.dctx.fillRect((x|0)+1,(y|0)+1,1,1)}
 export function pool(x,y,r,c){const ry=Math.max(1,Math.floor(r/2));for(let dy=-ry;dy<=ry;dy++){const k=dy/(ry+.5);const hw=Math.round(r*Math.sqrt(Math.max(0,1-k*k)));S.dctx.fillStyle=c;S.dctx.fillRect(Math.round(x-hw),Math.round(y+dy),hw*2,1)}}
 export function addShake(v){if(!reduce&&OPT.shake>0)S.shake=Math.max(S.shake,v*OPT.shake)}

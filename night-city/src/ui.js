@@ -68,7 +68,7 @@ export function closeOptions(){
   if(optFrom&&G.mode==='pause')G.mode=optFrom;optFrom=null;clearPressed();if(optReturn&&optReturn.focus)optReturn.focus();
 }
 function syncOptions(){
-  $('oVol').value=OPT.volume;$('oShake').value=String(OPT.shake);$('oAuto').checked=!!OPT.autoDefault;
+  $('oVol').value=OPT.volume;$('oShake').value=String(OPT.shake);$('oAuto').checked=!!OPT.autoDefault;$('oSprites').checked=!!OPT.paintedSprites;
   const ts=[30,55,110,100000].reduce((b,v)=>Math.abs(v-OPT.textSpeed)<Math.abs(b-OPT.textSpeed)?v:b);$('oText').value=String(ts);
   renderBinds();
 }
@@ -88,6 +88,7 @@ $('oVol').addEventListener('input',e=>{unlockAudio();setVolume(+e.target.value);
 $('oTest').addEventListener('click',()=>{unlockAudio();setTimeout(()=>{sfx('pistol');setTimeout(()=>sfx('hit'),120)},30)});
 $('oShake').addEventListener('change',e=>{OPT.shake=+e.target.value;saveOpt()});
 $('oAuto').addEventListener('change',e=>{OPT.autoDefault=e.target.checked;saveOpt()});
+$('oSprites').addEventListener('change',e=>{OPT.paintedSprites=e.target.checked;saveOpt()});
 $('oText').addEventListener('change',e=>{OPT.textSpeed=+e.target.value;saveOpt()});
 $('oReset').addEventListener('click',()=>{resetBinds();renderBinds();renderLegend()});
 $('oClose').addEventListener('click',closeOptions);

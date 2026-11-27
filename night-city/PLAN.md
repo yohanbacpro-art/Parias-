@@ -34,6 +34,8 @@ L'histoire est dans **`STORY.md`**. L'Acte 1 « Pièces détachées » du protot
 - Pas de retour en arrière : sauvegarde aussi toutes les 5 s et à la fermeture de la page, combat en cours compris. Bouton CONTINUER au titre, confirmation avant d'écraser une partie, « Sauvegarder et quitter » dans les options. Vérifié par `tools/a2.cjs`.
 
 ### A3. Les personnages en calques (« paper doll »)
+**Déjà en place (0.6)** : les 7 sprites de la planche 5 animés en pantins articulés (`src/render/rigs.js`, fabriqués par `tools/rig/make_rigs.py`) pour les Tyger Claws, les tireurs et les passants, gore compris. A3 reprend cette mécanique (morceaux + articulations, animés en direct) en y ajoutant les calques de vêtements.
+
 C'est ce qui permet à la fois la **qualité** et l'**habillage** : un personnage n'est plus dessiné d'un bloc, il est empilé en calques animés sur la même grille d'images.
 
 - Calques : corps → tête → cheveux → bas → chaussures → haut → veste → accessoires → implants visibles → bras armé (orienté vers la visée par le moteur, comme aujourd'hui).

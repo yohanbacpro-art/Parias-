@@ -63,6 +63,9 @@ Le combat a été **porté, pas réécrit** : la simulation (dégâts, hit-stop,
 | `src/data/content.js` | données : `PAL`, `WEAP`, `IMPL`, `ET`, `walkerPal` |
 | `src/gfx/pixelctx.js` | `PixelCtx` : la surface `fillStyle` / `globalAlpha` / `fillRect` du Canvas 2D au-dessus d'un `Phaser.Graphics` |
 | `src/render/characters.js` | `drawChar` (personnages dessinés en code, poses, armes orientées), `drawGib`, `drawBust` (portraits), stockage des portraits |
+| `src/render/rigs.js` | **pantins** : personnages peints (planche 5 de Yohan) découpés en morceaux et animés en direct (`RigView`, `rigFor`, `drawRigWeapon`) |
+| `src/render/portraits.js` | portraits peints des dialogues |
+| `tools/rig/make_rigs.py` | fabrique les pantins : détoure les sprites de `art/planches/`, les découpe (tête, buste, bras, jambes), note les articulations → `src/assets/rigs/` |
 | `src/render/render.js` | couches du monde (`drawLow`, `drawEntity`, `drawHigh`), surcouche écran (`drawOverlay` : textes, pluie, vignettes, HUD), `drawFx`, objectifs |
 | `src/world/maps.js` | construction des cartes (`buildStreet`, `buildPachinko`, `buildClinic`, `buildWarehouse`), décors (`addProp`), `loadMap`, collisions (`move`, `solidAt`, `los`) |
 | `src/dialog/dialogs.js` | arbres de dialogue `DLGS(key)`, boutiques, moteur de dialogue (`openDialog`, `dialogTick`), cadre de portrait |
@@ -84,6 +87,7 @@ L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de
 - **Cartes** : `buildXxx()` dessine toujours dans des canevas (`base` : sol et murs du fond ; `fg` : premier plan ; un canevas par décor), que la scène transforme en textures Phaser. Une carte a des `props` triés par profondeur avec les personnages, des `solids` (rectangles de collision ; `shot:false` laisse passer les balles), des `doors`, des `npcs`, des `lights` (images en mélange additif) et des `signs` (néons pré-rendus, allumés/éteints).
 - **Couches** (de bas en haut, `DEPTH` dans `WorldScene.js`) : sol → néons → sang au sol (`RenderTexture`, alimentée par `S.dctx`) → lumières → objets, corps, ombres, images fantômes → **décors et personnages triés par `y` au sol** (un `Graphics` par personnage, `depth = 10 + y`) → particules, balles, effets de coups → premier plan → surcouche écran (une `CanvasTexture` 480×270 : textes, pluie, vignettes, HUD).
 - **PixelCtx** : tout le dessin du monde n'utilise que `fillStyle`, `globalAlpha` et `fillRect`. `PixelCtx` rejoue ces appels dans un `Phaser.Graphics`, donc `drawChar`, le sang et les effets sont au pixel près ceux d'avant. C'est le point d'entrée pour les vrais sprites : remplacer, dans `WorldScene.draw()`, le `Graphics` d'un personnage par un `Phaser.Sprite` animé.
+- **Pantins (personnages peints)** : `rigFor(e)` décide qui en est un (Tyger Claws → « tigre », tireurs → « soldat », passants → un des cinq autres ; ni le runner ni les personnages sans sprite). La simulation ne change pas : `RigView.update()` lit le même état que `drawChar` (`st`, `anim`, `aim`, `f`, `flash`, `dead`, `headless`, `armless`, `legless`, `gibbed`) et pose les morceaux d'un `Phaser.Container`. Le bras avant suit la visée ; l'arme est dessinée à la main (`drawRigWeapon`), sauf le fusil du soldat qui fait partie du sprite. Au gore, les vrais morceaux du sprite volent (`S.parts` avec `rig`), puis sont tamponnés dans le sang au sol (`S.stamps` → `RenderTexture`). L'option « Personnages peints » (`OPT.paintedSprites`) rend les dessins d'origine. Ajouter un personnage : un sprite sur une planche dans `art/planches/`, ses coupes dans `PERSOS` de `make_rigs.py`, `python3 tools/rig/make_rigs.py`, puis un cas dans `rigFor`.
 - **Profondeur** : un décor a une emprise au sol (`x,y,w,h`) et une hauteur visuelle `fh`. À `y` égal, le décor passe devant le personnage.
 - **Temps** : le Sandevistan ralentit les ennemis, leurs balles et les particules (`slow = 0.18`), pas le joueur. Le hit-stop (`S.hitstop`) gèle la mise à jour quelques centièmes de seconde. La caméra (`S.cam`, `S.shake`) est calculée par le jeu puis appliquée à la caméra Phaser, arrondie au pixel.
 - **Gore** : `applyHit(e, dmg, angle, knockback, heavy, gore)` avec `gore` = 0 (rien), 1 (décapitation), 2 (explosion en morceaux).
@@ -137,6 +141,12 @@ npm run build && node tools/a1.cjs
 npm run build && node tools/a2.cjs
 ```
 
+`tools/pantins.cjs` vérifie les personnages peints : qui est un pantin, le fusil qui suit la visée, la décapitation (tête qui vole puis reste au sol, cou qui saigne, corps couché), le démembrement au fusil à pompe, l'option qui rend les dessins d'origine.
+
+```bash
+npm run build && node tools/pantins.cjs
+```
+
 Par défaut l'épreuve soigne le runner pendant l'arène, pour que la boucle aille au bout. `--nohelp` laisse l'IA se battre seule : on y voit si elle survit, et sinon que l'écran FLATLINE et le retour au titre marchent.
 
 Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `ncc` : `ncc.G.q=2; ncc.G.auto=true; ncc.goMap('warehouse')` lance l'arène en combat auto (il faut d'abord avoir lancé une partie).
@@ -145,4 +155,4 @@ Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `
 
 **Elle est dans [`PLAN.md`](PLAN.md)** : phases, ordre de travail, qui fait quoi, décisions en attente. À lire en début de session.
 
-Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4). A2 : sauvegarde à une seule vie (0.5).
+Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4). A2 : sauvegarde à une seule vie (0.5). Portraits peints et personnages peints animés en pantins (0.6).

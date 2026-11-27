@@ -1,3 +1,4 @@
+import {rigFor,drawRigWeapon} from './rigs.js';
 import {W,H,rnd,clamp,PF,PF16} from '../core/util.js';
 import {G,S} from '../core/state.js';
 import {touch,mouse} from '../core/input.js';
@@ -20,16 +21,17 @@ export function drawLow(c){
     if(q.k==='ed'){ctx.fillStyle='#f3e600';ctx.fillRect(q.x-2|0,y-4|0,5,3);ctx.fillStyle='#7a6a00';ctx.fillRect(q.x-1|0,y-3|0,3,1)}
     else if(q.k==='hp'){ctx.fillStyle='#7cff6b';ctx.fillRect(q.x-1|0,y-6|0,2,6);ctx.fillRect(q.x-3|0,y-4|0,6,2)}
     else{ctx.shadowColor='#28f0e6';ctx.shadowBlur=8;ctx.fillStyle='#28f0e6';ctx.fillRect(q.x-3|0,y-6|0,6,4);ctx.shadowBlur=0;ctx.fillStyle='#ffffff';ctx.fillRect(q.x-2|0,y-5|0,2,1)}}
-  for(const e of S.ents)if(e.dead&&!e.invisible)drawChar(ctx,e,Math.round(e.x),Math.round(e.y-e.z),null);
+  for(const e of S.ents)if(e.dead&&!e.invisible&&!rigFor(e))drawChar(ctx,e,Math.round(e.x),Math.round(e.y-e.z),null);
   for(const e of S.ents)if(!e.dead&&!e.invisible)shadow(ctx,e.x,e.y,e.big?18:13-Math.min(6,e.z/4));
   for(const gh of S.ghosts){ctx.globalAlpha=(1-gh.age/gh.life)*.5;drawChar(ctx,gh,Math.round(gh.x),Math.round(gh.y),gh.gc)}ctx.globalAlpha=1;
 }
 // Un personnage vivant, dans son propre Graphics trié à sa profondeur au sol.
-export function drawEntity(c,e){
+// rv : le pantin de ce personnage s'il en a un (le corps est alors une image, on ne dessine que l'arme et les signaux).
+export function drawEntity(c,e,rv){
   ctx=c;const X=Math.round(e.x),Y=Math.round(e.y-e.z);
   if(e.st==='aim'||(e.st==='firing'&&e.burst>0)){ctx.globalAlpha=.55;ctx.fillStyle='#ff2a2a';const a=e.lockA;for(let i=16;i<220;i+=2){const lx=e.x+Math.cos(a)*i,ly=e.y+Math.sin(a)*i;if(solidAt(lx,ly,true))break;ctx.fillRect(lx|0,(ly-16)|0,1,1)}ctx.globalAlpha=1}
   if(e.st==='chargeWind'){ctx.globalAlpha=.35;ctx.fillStyle='#ff2a2a';for(let i=10;i<160;i+=3)ctx.fillRect(e.x+Math.cos(e.lockA)*i-1|0,e.y+Math.sin(e.lockA)*i-1|0,3,3);ctx.globalAlpha=1}
-  drawChar(ctx,e,X,Y,e.flash>0?'#ffffff':null);
+  if(rv)drawRigWeapon(ctx,e,rv);else drawChar(ctx,e,X,Y,e.flash>0?'#ffffff':null);
   if(e.enemy){const hy=Y-(e.big?44:38);
     if((e.st==='wind'||e.st==='aim'||e.st==='chargeWind')&&Math.sin(G.time*40)>-.3){ctx.fillStyle='#ff3b30';ctx.fillRect(X-1,hy-8,2,5);ctx.fillRect(X-1,hy-2,2,1)}
     if(e.hp<e.maxHp&&!e.boss){const w=14;ctx.fillStyle='#2a0a10';ctx.fillRect(X-w/2,hy+2,w,2);ctx.fillStyle='#ff2a4a';ctx.fillRect(X-w/2,hy+2,Math.max(0,w*e.hp/e.maxHp)|0,2)}}
@@ -38,7 +40,7 @@ export function drawEntity(c,e){
 export function drawHigh(c){
   ctx=c;
   for(const q of S.parts){const x=q.x,y=q.y-q.z;
-    if(q.k==='gib'){drawGib(ctx,q,x,y);continue}
+    if(q.k==='gib'){if(!q.rig)drawGib(ctx,q,x,y);continue}// morceaux de pantin : des images, gérées par la scène
     if(q.k==='fire'||q.k==='spark'||q.k==='dust'){ctx.globalAlpha=Math.max(0,q.life*2.5);ctx.fillStyle=q.c;ctx.fillRect(x|0,y|0,1,q.k==='fire'?2:1);ctx.globalAlpha=1;continue}
     ctx.fillStyle=q.c;ctx.fillRect(x|0,y|0,q.s,q.s)}
   for(const b of S.bullets){const y=b.y-16,sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp;ctx.fillStyle=b.o==='p'?'#fff4a0':'#ff6a3a';for(let i=0;i<5;i++){ctx.globalAlpha=1-i*.18;ctx.fillRect(b.x-ux*i|0,y-uy*i|0,1,1)}ctx.globalAlpha=1}

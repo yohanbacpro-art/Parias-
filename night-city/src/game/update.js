@@ -96,7 +96,7 @@ export function updateParts(dt){
     if(q.k==='gib'&&q.z>0&&Math.random()<.5)S.parts.push({k:'blood',x:q.x,y:q.y,z:q.z,vx:rnd(-10,10),vy:rnd(-5,5),vz:rnd(0,20),c:pick(BLOOD),s:1});
     if(q.z<=0){
       if(q.k==='gib'&&q.bounce>0){q.bounce--;q.z=0;q.vz=-q.vz*.35;q.vx*=.5;q.vy*=.5;stamp(q.x,q.y,'#7a0010',2);continue}
-      if(q.k==='gib'){drawGib(S.dctx,q,q.x,q.y);pool(q.x,q.y+1,3,'#6e000e');S.parts.splice(i,1);continue}
+      if(q.k==='gib'){if(q.rig)S.stamps.push({rig:q.rig,part:q.part,x:q.x,y:q.y,r:q.r||0,f:q.vx<0?-1:1});else drawGib(S.dctx,q,q.x,q.y);pool(q.x,q.y+1,3,'#6e000e');S.parts.splice(i,1);continue}
       if(q.k==='casing'){S.dctx.fillStyle=q.c==='#c02020'?'#7a1818':'#8a7030';S.dctx.fillRect(q.x|0,q.y|0,q.c==='#c02020'?2:1,1);S.parts.splice(i,1);continue}
       stamp(q.x,q.y,q.c,q.s,q.vx);S.parts.splice(i,1)}
   }

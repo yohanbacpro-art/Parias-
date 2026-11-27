@@ -1,3 +1,4 @@
+import {WALKER_RIGS} from '../render/rigs.js';
 import {mk,seeded,shade,W,H,rnd,clamp,pick} from '../core/util.js';
 import {guy,G,S} from '../core/state.js';
 import {walkerPal,PAL} from '../data/content.js';
@@ -66,7 +67,7 @@ export function buildStreet(){
   m.npcs.push(guy({npc:true,name:'Delamain',key:'delamain',invisible:true,x:1329,y:286,talk:'taxi',range:40}));
   if(!G.tygerDone){const hairs=['#2ad4ff','#ff2fa8','#f3e600'];
     [[1058,170],[1078,180],[1100,168]].forEach(([x,y],i)=>m.npcs.push(guy({npc:true,tyger:true,name:'Tyger Claw',key:'tyger',x,y,f:-1,cols:Object.assign({},PAL.tyger,{hair:hairs[i]}),melee:'katana',talk:i===1?'tyger':null,range:30})))}
-  for(let i=0;i<7;i++)m.npcs.push(guy({walker:true,x:rnd(0,1400),y:pick([rnd(158,184),rnd(294,300)]),cols:walkerPal(),dir:Math.random()<.5?-1:1,sp:rnd(18,30),small:Math.random()<.2}));
+  for(let i=0;i<7;i++)m.npcs.push(guy({walker:true,rigWalker:pick(WALKER_RIGS),x:rnd(0,1400),y:pick([rnd(158,184),rnd(294,300)]),cols:walkerPal(),dir:Math.random()<.5?-1:1,sp:rnd(18,30),small:Math.random()<.2}));
   m.spawns.start={x:60,y:176};
   return m;
 }
