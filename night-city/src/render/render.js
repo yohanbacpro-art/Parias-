@@ -23,7 +23,7 @@ export function drawLow(c){
     else{ctx.shadowColor='#28f0e6';ctx.shadowBlur=8;ctx.fillStyle='#28f0e6';ctx.fillRect(q.x-3|0,y-6|0,6,4);ctx.shadowBlur=0;ctx.fillStyle='#ffffff';ctx.fillRect(q.x-2|0,y-5|0,2,1)}}
   for(const e of S.ents)if(e.dead&&!e.invisible&&!rigFor(e))drawChar(ctx,e,Math.round(e.x),Math.round(e.y-e.z),null);
   for(const e of S.ents)if(!e.dead&&!e.invisible)shadow(ctx,e.x,e.y,e.big?18:13-Math.min(6,e.z/4));
-  for(const gh of S.ghosts){ctx.globalAlpha=(1-gh.age/gh.life)*.5;drawChar(ctx,gh,Math.round(gh.x),Math.round(gh.y),gh.gc)}ctx.globalAlpha=1;
+  for(const gh of S.ghosts){if(rigFor(gh))continue;ctx.globalAlpha=(1-gh.age/gh.life)*.5;drawChar(ctx,gh,Math.round(gh.x),Math.round(gh.y),gh.gc)}ctx.globalAlpha=1;
 }
 // Un personnage vivant, dans son propre Graphics trié à sa profondeur au sol.
 // rv : le pantin de ce personnage s'il en a un (le corps est alors une image, on ne dessine que l'arme et les signaux).

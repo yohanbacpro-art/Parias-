@@ -11,6 +11,9 @@
 import rigsData from '../assets/rigs/rigs.json';
 import {OPT} from '../core/options.js';
 import {WEAP} from '../data/content.js';
+import {G} from '../core/state.js';
+import {lookFor} from '../data/looks.js';
+import {ensureDoll} from './doll.js';
 
 const files=import.meta.glob('../assets/rigs/*.png',{eager:true,query:'?url',import:'default'});
 export const RIGS=rigsData;
@@ -26,12 +29,18 @@ export function preloadRigs(scene){
 }
 
 // Quel pantin pour cette entité ? null = dessin d'origine (drawChar).
+// D'abord les personnages peints de la planche 5, sinon un personnage en calques habillé
+// selon sa tenue (src/data/looks.js) ; sans tenue, le dessin d'origine.
 export function rigFor(e){
-  if(!OPT.paintedSprites||e.player||e.invisible||e.st==='tied')return null;
-  if(e.tyger)return 'tigre';
-  if(e.walker)return e.rigWalker||null;
-  if(e.enemy&&e.gun&&!e.boss)return 'soldat';
-  return null;
+  if(!OPT.paintedSprites||e.invisible||e.st==='tied')return null;
+  if(!e.player){
+    if(e.tyger)return 'tigre';
+    if(e.walker)return e.rigWalker||null;
+    if(e.enemy&&e.gun&&!e.boss)return 'soldat';
+  }
+  const look=lookFor(e,G);if(!look)return null;
+  if(e._dollLook!==look||!e._doll){e._dollLook=look;e._doll=ensureDoll(look)}
+  return e._doll;
 }
 
 const D2R=Math.PI/180,rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
@@ -66,11 +75,16 @@ export class RigView{
     else if(st==='wind'||st==='chargeWind'){arm=-125;P.buste=[-1,0,-5];P.tete=[0,0,-4]}
     else if(st==='rec'){arm=35;P.buste=[1,0,7];P.root=4}
     else if(st==='aim'||st==='firing'){P.buste=[0,0,-2]}
+    else if(st==='atk'){// combo du runner : le bras balaie comme dans drawChar
+      const p=Math.min(1,Math.max(0,e.t/(e.atkDur||.25))),sweep=(e.combo%2?1:-1)*(-1.3+2.6*Math.min(1,p*1.6));
+      arm=(Math.atan2(Math.sin(e.aim),Math.cos(e.aim)*f)+sweep)/D2R;P.root=6;P.buste=[1,0,6];P.jambeG=[0,0,-12];P.jambeD=[0,0,10]}
+    else if(st==='hack'){arm=Math.atan2(Math.sin(e.aim),Math.cos(e.aim)*f)/D2R;P.buste=[0,0,-3]}
     P.brasAvant=[0,0,arm-R.repos];P.armDir=arm;
     return P;
   }
-  update(e,depth){
-    const c=this.c,f=e.f>=0?1:-1,P=this.pose(e),k=e.small?.85:1;
+  // look : { tint, alpha } pour les images fantômes du dash et du Sandevistan
+  update(e,depth,look){
+    const c=this.c,f=e.f>=0?1:-1,P=this.pose(e),k=e.small?.85:e.big?1.2:1;
     c.setPosition(Math.round(e.x),Math.round(e.y-e.z)).setScale(f*k,k).setDepth(depth);
     let root=P.root*D2R*f;
     if(e.dead){const t=Math.min(1,(e.t||0)/.28);root=-90*t*D2R*f;P.jambeG=[0,0,-10*t];P.jambeD=[0,0,8*t];P.brasArriere=[0,0,40*t];P.brasAvant=[0,0,60*t-0];P.armDir=this.R.repos+60*t}
@@ -81,7 +95,7 @@ export class RigView{
       if(ATTACHED[p]){[x,y]=rot(img.base.x-tp.x,img.base.y-tp.y,ta);x+=tp.x+tx+dx;y+=tp.y+ty+dy;a+=ta}
       else if(p==='buste'){x+=tx;y+=ty;a=ta}
       img.setPosition(x,y).setRotation(a);
-      if(e.flash>0)img.setTintFill(0xffffff);else img.clearTint();
+      if(look&&look.tint!==undefined)img.setTintFill(look.tint);else if(e.flash>0)img.setTintFill(0xffffff);else img.clearTint();
     }
     // gore : comme pour les personnages dessinés en code
     const head=this.parts.tete;if(head)head.setVisible(!e.headless&&!e.gibbed);
@@ -96,6 +110,7 @@ export class RigView{
     [hx,hy]=rot(hx+sh.x-tp.x,hy+sh.y-tp.y,ta);hx+=tp.x+tx;hy+=tp.y+ty;
     [hx,hy]=rot(hx*f*k,hy*k,root);
     this.handWorld={x:c.x+hx,y:c.y+hy,dir:P.armDir*D2R,f};
+    c.setAlpha(look&&look.alpha!==undefined?look.alpha:1);
   }
 }
 
@@ -107,6 +122,12 @@ export function drawRigWeapon(g,e,rv){
   const dx=Math.cos(h.dir)*h.f,dy=Math.sin(h.dir);
   const R=(x,y,w,hh,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,hh)};
   const LINE=(x0,y0,len,th,col)=>{for(let i=0;i<len;i++)R(x0+dx*i,y0+dy*i,th,th,col)};
+  const accent=(e.cols&&e.cols.accent)||'#28f0e6';
+  if(e.st==='atk'){// lames mantis ou monofilament, comme drawChar
+    if(e.weapon==='mantis')for(let i=1;i<12;i++)R(X+dx*i,Y+dy*i-i*.15,1,1,i<9?'#ff8a96':'#ffffff');
+    if(e.weapon==='wire')R(X+1,Y,1,1,accent);
+    return}
+  if(e.st==='hack'){R(X,Y-1,2,2,accent);return}
   if(e.gun){const W2=WEAP[e.gun];if(W2){LINE(X,Y,W2.len,2,W2.col);if(e.gun==='revolver')R(X+dx*2,Y+dy*2-1,3,1,'#c8c8d0')}return}
   if(e.melee==='katana')LINE(X,Y,14,1,'#d8e0f0');
   else if(e.melee==='pipe')LINE(X,Y,11,1,'#7a7a86');

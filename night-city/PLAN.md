@@ -33,8 +33,12 @@ L'histoire est dans **`STORY.md`**. L'Acte 1 « Pièces détachées » du protot
 - Format versionné, pour que les sauvegardes survivent aux mises à jour du jeu.
 - Pas de retour en arrière : sauvegarde aussi toutes les 5 s et à la fermeture de la page, combat en cours compris. Bouton CONTINUER au titre, confirmation avant d'écraser une partie, « Sauvegarder et quitter » dans les options. Vérifié par `tools/a2.cjs`.
 
-### A3. Les personnages en calques (« paper doll »)
-**Déjà en place (0.6)** : les 7 sprites de la planche 5 animés en pantins articulés (`src/render/rigs.js`, fabriqués par `tools/rig/make_rigs.py`) pour les Tyger Claws, les tireurs et les passants, gore compris. A3 reprend cette mécanique (morceaux + articulations, animés en direct) en y ajoutant les calques de vêtements.
+### A3. Les personnages en calques (« paper doll ») — **fait (0.7)**
+- Format des calques fixé (`art/doll/README.md`) : 96×34 px, six morceaux de pantin, gris recolorés. Calques provisoires générés par `tools/doll/make_layers.py` : 1 corps, 3 bas, 2 chaussures, 3 hauts, 2 vestes, 5 coiffures, 4 accessoires, 4 implants visibles. Un fichier dessiné remplace le provisoire sans toucher au code.
+- Le runner, les Désosseurs, le Boucher, Wakako, le garde, le Doc, Yuki, Kenji et le vendeur de ramen sont habillés (`src/data/looks.js`). Mêmes poses et même gore que les sprites peints, plus les mouvements du runner (lame, piratage, fantômes).
+- Taille retenue : 34 px de haut, comme les sprites peints (×1,2 pour les grands gabarits, ×0,85 pour les petits). Révisable quand l'artiste sera là.
+
+**Avant A3 (0.6)** : les 7 sprites de la planche 5 animés en pantins articulés (`src/render/rigs.js`, fabriqués par `tools/rig/make_rigs.py`) pour les Tyger Claws, les tireurs et les passants, gore compris. A3 reprend cette mécanique (morceaux + articulations, animés en direct) en y ajoutant les calques de vêtements.
 
 C'est ce qui permet à la fois la **qualité** et l'**habillage** : un personnage n'est plus dessiné d'un bloc, il est empilé en calques animés sur la même grille d'images.
 
@@ -125,7 +129,7 @@ Planches fournies par Yohan, recadrées dans `src/assets/portraits/` :
 
 ## Décisions à prendre
 
-1. **Taille des personnages.** Aujourd'hui ils font environ 25 px de haut dans un écran de 480×270 : trop petit pour lire des vêtements. Piste : 40 à 48 px, éventuellement avec un écran de 640×360. À trancher sur une scène d'essai que Claude prépare.
+1. **Taille des personnages.** Fixée provisoirement à 34 px (A3), lisible pour les vêtements dans l'écran de 480×270. À revoir avec l'artiste.
 2. **Qui dessine.** Pour la qualité visée, une ou un artiste pixel art (personnages en calques, tuiles). En attendant, Claude produit les provisoires au bon format.
 
 ## Ordre de travail proposé

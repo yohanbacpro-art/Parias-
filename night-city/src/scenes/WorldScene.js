@@ -61,7 +61,7 @@ export class WorldScene extends Phaser.Scene{
     this.add.image(0,0,tex(m.fg)).setOrigin(0).setDepth(DEPTH.fg);
     this.low=new PixelCtx(this.add.graphics().setDepth(DEPTH.low));
     this.high=new PixelCtx(this.add.graphics().setDepth(DEPTH.high));
-    this.views=new Map();this.rigs=new Map();this.gibs=new Map();S.stamps=[];
+    this.views=new Map();this.rigs=new Map();this.ghostRigs=new Map();this.gibs=new Map();S.stamps=[];
     const ok=`overlay#${++uid}`;this.ov=this.textures.createCanvas(ok,W,H);this.texKeys.push(ok);
     this.add.image(0,0,ok).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overlay);
     bindPointer(this);
@@ -93,6 +93,12 @@ export class WorldScene extends Phaser.Scene{
       let rv=this.rigs.get(e);if(!rv||rv.name!==rn){if(rv)rv.destroy();rv=new RigView(this,rn);this.rigs.set(e,rv)}
       rv.update(e,e.dead?DEPTH.low-.5:DEPTH.sort+e.y-.002)}
     for(const [e,rv] of this.rigs)if(!seenRig.has(e)){rv.destroy();this.rigs.delete(e)}
+    // Images fantômes (dash, Sandevistan) des personnages en calques : le pantin, teinté et transparent.
+    const seenGhost=new Set();
+    for(const gh of S.ghosts){const rn=rigFor(gh);if(!rn)continue;seenGhost.add(gh);
+      let rv=this.ghostRigs.get(gh);if(!rv){rv=new RigView(this,rn);this.ghostRigs.set(gh,rv)}
+      rv.update(gh,DEPTH.low+.1,{tint:parseInt(gh.gc.slice(1),16),alpha:(1-gh.age/gh.life)*.5})}
+    for(const [gh,rv] of this.ghostRigs)if(!seenGhost.has(gh)){rv.destroy();this.ghostRigs.delete(gh)}
     const seen=new Set();
     for(const e of S.ents){if(e.dead||e.invisible)continue;seen.add(e);
       let v=this.views.get(e);if(!v){v=new PixelCtx(this.add.graphics());this.views.set(e,v)}

@@ -1,0 +1,122 @@
+{
+ "format": 1,
+ "cases": [
+  "jambeG",
+  "jambeD",
+  "brasArriere",
+  "buste",
+  "tete",
+  "brasAvant"
+ ],
+ "case": [
+  16,
+  34
+ ],
+ "tons": {
+  "contour": 50,
+  "ombre": 105,
+  "base": 165,
+  "lumiere": 225
+ },
+ "squelette": {
+  "h": 34,
+  "w": 16,
+  "pieds": [
+   8,
+   34
+  ],
+  "main": [
+   12.5,
+   20.5
+  ],
+  "repos": 90,
+  "pivots": {
+   "tete": [
+    8,
+    8.5
+   ],
+   "buste": [
+    8,
+    20
+   ],
+   "brasArriere": [
+    3,
+    9.5
+   ],
+   "brasAvant": [
+    12.5,
+    9.5
+   ],
+   "jambeG": [
+    6,
+    20
+   ],
+   "jambeD": [
+    10,
+    20
+   ]
+  }
+ },
+ "ordre": [
+  "corps",
+  "bas",
+  "chaussures",
+  "haut",
+  "veste",
+  "cheveux",
+  "accessoire",
+  "implant"
+ ],
+ "noms": {
+  "corps": "Corps",
+  "bas": "Bas",
+  "chaussures": "Chaussures",
+  "haut": "Haut",
+  "veste": "Veste",
+  "cheveux": "Cheveux",
+  "accessoire": "Accessoire",
+  "implant": "Implant visible"
+ },
+ "variantes": {
+  "corps": [
+   "standard"
+  ],
+  "bas": [
+   "pantalon",
+   "cargo",
+   "short"
+  ],
+  "chaussures": [
+   "bottes",
+   "baskets"
+  ],
+  "haut": [
+   "tshirt",
+   "debardeur",
+   "sweat"
+  ],
+  "veste": [
+   "blouson",
+   "manteau"
+  ],
+  "cheveux": [
+   "courts",
+   "crete",
+   "longs",
+   "chignon",
+   "rase"
+  ],
+  "accessoire": [
+   "lunettes",
+   "masque",
+   "tablier",
+   "bandana"
+  ],
+  "implant": [
+   "kiroshi",
+   "visiere",
+   "plaques",
+   "mantis"
+  ]
+ }
+}
