@@ -45,7 +45,7 @@ semelles, lumières d'implant fixes…
 
 ## Ordre d'empilement
 
-corps → bas → chaussures → haut → veste → cheveux → accessoire → implant.
+corps → visage → bas → chaussures → haut → veste → cheveux → accessoire → implant.
 
 ## Remplacer un calque provisoire
 

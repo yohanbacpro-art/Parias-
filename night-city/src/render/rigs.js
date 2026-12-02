@@ -84,7 +84,7 @@ export class RigView{
   }
   // look : { tint, alpha } pour les images fantômes du dash et du Sandevistan
   update(e,depth,look){
-    const c=this.c,f=e.f>=0?1:-1,P=this.pose(e),k=e.small?.85:e.big?1.2:1;
+    const c=this.c,f=e.f>=0?1:-1,P=this.pose(e),k=(e.small?.85:e.big?1.2:1)*((e._dollLook&&e._dollLook.gabarit)||1)*(e.zoom||1);
     c.setPosition(Math.round(e.x),Math.round(e.y-e.z)).setScale(f*k,k).setDepth(depth);
     let root=P.root*D2R*f;
     if(e.dead){const t=Math.min(1,(e.t||0)/.28);root=-90*t*D2R*f;P.jambeG=[0,0,-10*t];P.jambeD=[0,0,8*t];P.brasArriere=[0,0,40*t];P.brasAvant=[0,0,60*t-0];P.armDir=this.R.repos+60*t}

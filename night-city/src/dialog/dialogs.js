@@ -6,6 +6,8 @@ import {sfx} from '../audio/sfx.js';
 import {PAL,WEAP,IMPL} from '../data/content.js';
 import {drawBust,getPortrait,setPortrait,CANON} from '../render/characters.js';
 import {builtinPortrait} from '../render/portraits.js';
+import {runnerBust} from '../render/doll.js';
+import {LOOKS} from '../data/looks.js';
 import {goMap,startStreetFight,endAct1,floatText} from '../game/flow.js';
 /* ================= DIALOGS ================= */
 export function DLGS(key){
@@ -94,12 +96,15 @@ export function goNode(id){
   if(typeof id==='function')id=id();
   const prev=D.node;if(id==='end'||!id){closeDialog(prev);return}
   const n=D.tree.n[id];D.node=n;D.shown=0;if(n.fx)n.fx();
-  dName.textContent=n.who||'';dText.textContent='';dText.className=n.narr?'narr':'';dCh.innerHTML='';dHint.hidden=true;
+  dName.textContent=n.who||'';dText.textContent='';dText.className=n.narr?'narr':'';dCh.innerHTML='';dHint.hidden=true;document.getElementById('dlgMe').hidden=true;
 }
 export function showChoices(){
   const n=D.node;dCh.innerHTML='';
   const ch=typeof n.choices==='function'?n.choices():n.choices;D.choices=ch||[];
   D.sel=-1;
+  // le portrait du runner accompagne ses répliques possibles
+  const me=document.getElementById('dlgMe'),bust=ch&&G.p?runnerBust(G.look||LOOKS[G.cls],G.cls==='net'?'#28f0e6':'#f3e600'):null;
+  if(bust){me.src=bust;me.hidden=false}else me.hidden=true;
   if(ch){ch.forEach((c,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+c.t;b.id='ch'+i;if(c.off)b.className='off';b.onclick=()=>pickChoice(i);dCh.appendChild(b)});dHint.hidden=true}else dHint.hidden=false;
 }
 export function pickChoice(i){const c=D.choices[i];if(!c)return;sfx('ui');if(c.fx)c.fx();goNode(c.go)}

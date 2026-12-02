@@ -62,6 +62,16 @@ def _(c):
     bras(c, 10, 20); c.r('brasArriere', 2, 19, 3, 20, L); c.r('brasAvant', 12, 19, 13, 20, L)
     c.r('jambeG', 5, 20, 7, 33, B); c.r('jambeG', 5, 20, 5, 33, S); c.r('jambeD', 8, 20, 10, 33, B); c.r('jambeD', 10, 20, 10, 33, L)
 
+# ---- visage (par-dessus la peau) ----
+@calque('visage', 'cicatrice')
+def _(c): c.p('tete', 9, 3, (122, 46, 46)); c.p('tete', 9, 5, (122, 46, 46)); c.p('tete', 10, 6, (122, 46, 46)); c.p('tete', 8, 4, (150, 70, 66))
+@calque('visage', 'barbe')
+def _(c): c.r('tete', 5, 5, 5, 6, B); c.r('tete', 10, 5, 10, 6, B); c.r('tete', 6, 7, 9, 7, B); c.r('tete', 6, 6, 7, 6, B); c.r('tete', 9, 6, 9, 6, B); c.r('tete', 6, 7, 9, 7, S)
+@calque('visage', 'bouc')
+def _(c): c.r('tete', 7, 7, 9, 7, B); c.p('tete', 8, 7, S); c.p('tete', 7, 5, B); c.p('tete', 9, 5, B)
+@calque('visage', 'tatouage')
+def _(c): c.p('tete', 10, 3, B); c.p('tete', 10, 4, L); c.p('tete', 9, 6, B); c.p('tete', 10, 6, B); c.p('tete', 6, 3, S)
+
 # ---- bas ----
 @calque('bas', 'pantalon')
 def _(c): jambes(c, 19, 31); c.r('buste', 4, 18, 11, 19, B); c.r('buste', 4, 19, 11, 19, O)
@@ -136,8 +146,8 @@ def _(c): c.r('tete', 9, 2, 10, 6, B); c.p('tete', 10, 3, L); c.p('tete', 9, 5, 
 @calque('implant', 'mantis')
 def _(c): c.r('brasAvant', 12, 13, 13, 19, B); c.r('brasAvant', 13, 13, 13, 19, L); c.r('brasArriere', 2, 13, 3, 19, B); c.r('brasArriere', 2, 13, 2, 19, S)
 
-NOMS = {'corps': 'Corps', 'bas': 'Bas', 'chaussures': 'Chaussures', 'haut': 'Haut', 'veste': 'Veste', 'cheveux': 'Cheveux', 'accessoire': 'Accessoire', 'implant': 'Implant visible'}
-ORDRE = ['corps', 'bas', 'chaussures', 'haut', 'veste', 'cheveux', 'accessoire', 'implant']
+NOMS = {'corps': 'Corps', 'visage': 'Visage', 'bas': 'Bas', 'chaussures': 'Chaussures', 'haut': 'Haut', 'veste': 'Veste', 'cheveux': 'Cheveux', 'accessoire': 'Accessoire', 'implant': 'Implant visible'}
+ORDRE = ['corps', 'visage', 'bas', 'chaussures', 'haut', 'veste', 'cheveux', 'accessoire', 'implant']
 
 def main():
     os.makedirs(SORTIE, exist_ok=True)

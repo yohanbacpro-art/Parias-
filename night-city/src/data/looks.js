@@ -31,3 +31,40 @@ export function lookFor(e,G){
   if(e.enemy&&(e.type==='gunner'||e.type==='smgger'))return LOOKS.scavG;
   return LOOKS[e.key]||null;
 }
+
+// ---- Création de personnage (A4) ----
+// Couleurs proposées, par famille.
+export const PALETTES={
+  peau:['#f0c8a8','#e0b48e','#d8a07a','#c98f6e','#b0846a','#8d5a3c','#6b4430','#4a2e22'],
+  cheveux:['#15131f','#3a2a1a','#7a3a1a','#d8b060','#e8e8e8','#8a8a8a','#c22fd0','#ff2fa8','#28f0e6','#f3e600','#7cff6b','#ff7a30'],
+  tissu:['#18151f','#2b2342','#121a2c','#3a3448','#4a4c36','#5b3b2a','#7a1a22','#e8e4dc','#cfd8d0','#f3e600','#ff2fa8','#28f0e6','#ff7a30','#7cff6b'],
+  implant:['#28f0e6','#ff2fa8','#f3e600','#7cff6b','#ff3b30','#c8c8d0'],
+};
+// Lignes du créateur : un calque, les variantes proposées (null = aucune), la famille de couleurs.
+export const CREATOR=[
+  {slot:'corps',label:'Peau',variants:['standard'],pal:'peau'},
+  {slot:'visage',label:'Visage',variants:[null,'cicatrice','barbe','bouc','tatouage'],pal:'cheveux'},
+  {slot:'cheveux',label:'Coiffure',variants:['courts','crete','longs','chignon','rase'],pal:'cheveux'},
+  {slot:'implant',label:'Implant visible',variants:[null,'kiroshi','visiere','plaques','mantis'],pal:'implant'},
+  {slot:'haut',label:'Haut',variants:['tshirt','debardeur','sweat'],pal:'tissu'},
+  {slot:'veste',label:'Veste',variants:[null,'blouson','manteau'],pal:'tissu'},
+  {slot:'bas',label:'Bas',variants:['pantalon','cargo','short'],pal:'tissu'},
+  {slot:'chaussures',label:'Chaussures',variants:['bottes','baskets'],pal:'tissu'},
+  {slot:'accessoire',label:'Accessoire',variants:[null,'lunettes','masque','bandana'],pal:'tissu'},
+];
+// Gabarit : une échelle d'affichage (la zone de coups ne change pas).
+export const GABARITS=[['svelte',.92],['standard',1],['massif',1.1]];
+export const VARIANT_NAMES={standard:'standard',cicatrice:'cicatrice',barbe:'barbe',bouc:'bouc',tatouage:'tatouage',
+  courts:'courts',crete:'crête',longs:'longs',chignon:'chignon',rase:'rasés',kiroshi:'yeux Kiroshi',visiere:'visière',plaques:'plaques faciales',mantis:'avant-bras mantis',
+  tshirt:'t-shirt',debardeur:'débardeur',sweat:'sweat',blouson:'blouson',manteau:'long manteau',pantalon:'pantalon',cargo:'treillis',short:'short',
+  bottes:'bottes',baskets:'baskets',lunettes:'lunettes',masque:'masque respiratoire',bandana:'bandana',svelte:'svelte',massif:'massif'};
+export const RUNNER_NAMES=['Rook','Jinx','Vex','Mako','Rhea','Sol','Dex','Lux','Zed','Ash','Ryo','Nix','Juno','Kaito','Mara','Sasha'];
+// Copie indépendante d'une tenue (pour la modifier sans toucher aux modèles).
+export const cloneLook=l=>JSON.parse(JSON.stringify(l));
+const any=a=>a[Math.random()*a.length|0];
+export function randomLook(){
+  const o={gabarit:any(GABARITS)[1]};
+  for(const r of CREATOR){const v=r.slot==='corps'?'standard':any(r.variants);if(v)o[r.slot]={v,c:any(PALETTES[r.pal])}}
+  if(o.visage&&o.cheveux&&(o.visage.v==='barbe'||o.visage.v==='bouc'))o.visage.c=o.cheveux.c;
+  return o;
+}

@@ -79,6 +79,7 @@ Le combat a été **porté, pas réécrit** : la simulation (dégâts, hit-stop,
 | `src/scenes/WorldScene.js` | scène générique d'une carte : textures, couches, tri par profondeur, boucle `update` |
 | `src/scenes/maps.js` | une scène par carte (`StreetScene`, `PachinkoScene`, `ClinicScene`, `WarehouseScene`) et leur `logic(dt)` |
 | `src/scenes/BootScene.js`, `TitleScene.js` | attente des polices, écran titre (la rue défile derrière le HTML) |
+| `src/creator.js` | **création de personnage** (A4) : nom, classe, gabarit, calques et couleurs ; aperçu animé dessiné par `TitleScene` depuis `S.preview` ; manette |
 | `src/ui.js` | HTML autour du jeu : choix de classe, écran d'options, barre des commandes (générée), bouton combat auto, tactile ; `uiTick()` pour la manette hors jeu |
 | `src/style.css` | style des surcouches HTML |
 
@@ -92,6 +93,7 @@ L'HTML de `index.html` (titre, boîte de dialogue, écran de résultat, barre de
 - **PixelCtx** : tout le dessin du monde n'utilise que `fillStyle`, `globalAlpha` et `fillRect`. `PixelCtx` rejoue ces appels dans un `Phaser.Graphics`, donc `drawChar`, le sang et les effets sont au pixel près ceux d'avant. C'est le point d'entrée pour les vrais sprites : remplacer, dans `WorldScene.draw()`, le `Graphics` d'un personnage par un `Phaser.Sprite` animé.
 - **Pantins (personnages peints)** : `rigFor(e)` décide qui en est un (Tyger Claws → « tigre », tireurs → « soldat », passants → un des cinq autres ; les autres sont habillés en calques, voir plus bas). La simulation ne change pas : `RigView.update()` lit le même état que `drawChar` (`st`, `anim`, `aim`, `f`, `flash`, `dead`, `headless`, `armless`, `legless`, `gibbed`) et pose les morceaux d'un `Phaser.Container`. Le bras avant suit la visée ; l'arme est dessinée à la main (`drawRigWeapon`), sauf le fusil du soldat qui fait partie du sprite. Au gore, les vrais morceaux du sprite volent (`S.parts` avec `rig`), puis sont tamponnés dans le sang au sol (`S.stamps` → `RenderTexture`). L'option « Personnages peints » (`OPT.paintedSprites`) rend les dessins d'origine. Ajouter un personnage : un sprite sur une planche dans `art/planches/`, ses coupes dans `PERSOS` de `make_rigs.py`, `python3 tools/rig/make_rigs.py`, puis un cas dans `rigFor`.
 - **Personnages en calques (A3)** : tous ceux qui n'ont pas de sprite peint (le runner, les Désosseurs, le Boucher, les PNJ) sont des pantins habillés. Une tenue (`looks.js`) = pour chaque calque (corps, bas, chaussures, haut, veste, cheveux, accessoire, implant) une variante et une couleur. `ensureDoll(tenue)` empile les calques gris de `src/assets/doll/`, les recolore (rampe de 4 tons) et fabrique les six textures une seule fois ; le pantin obtenu passe par le même `RigView` que les sprites peints, donc mêmes poses, même gore. Le runner y ajoute ses mouvements : balayage du combo avec lame mantis ou monofilament, pose de piratage, images fantômes teintées du dash et du Sandevistan (`ghostRigs`). `e.big` agrandit (×1,2), `e.small` réduit (×0,85). Taille commune : 34 px, comme les sprites peints. Pour un nouveau vêtement : un PNG au format de `art/doll/README.md`, déclaré dans `doll.json`, utilisé dans une tenue.
+- **Création de personnage (A4)** : ENTRER ouvre `#creator` (`G.mode==='create'`). Les lignes viennent de `CREATOR`, `PALETTES` et `GABARITS` (`looks.js`) : ajouter une variante ou une couleur au créateur, c'est l'ajouter là. COMMENCER appelle `startGame(cls, {look, name})` ; la tenue et le nom vivent dans `G.look` / `G.name`, sauvegardés (version 2 de la sauvegarde ; une sauvegarde de version 1 reprend avec la tenue de la classe). Le gabarit (`look.gabarit`) n'est qu'une échelle d'affichage : la zone de coups ne change pas. `runnerBust(tenue)` (`doll.js`) tire du même pantin le portrait du runner, montré à côté de ses choix de réponse, sur l'écran de fin et dans le résumé de la sauvegarde ; le HUD affiche son nom.
 - **Profondeur** : un décor a une emprise au sol (`x,y,w,h`) et une hauteur visuelle `fh`. À `y` égal, le décor passe devant le personnage.
 - **Temps** : le Sandevistan ralentit les ennemis, leurs balles et les particules (`slow = 0.18`), pas le joueur. Le hit-stop (`S.hitstop`) gèle la mise à jour quelques centièmes de seconde. La caméra (`S.cam`, `S.shake`) est calculée par le jeu puis appliquée à la caméra Phaser, arrondie au pixel.
 - **Gore** : `applyHit(e, dmg, angle, knockback, heavy, gore)` avec `gore` = 0 (rien), 1 (décapitation), 2 (explosion en morceaux).
@@ -151,6 +153,12 @@ npm run build && node tools/a2.cjs
 npm run build && node tools/pantins.cjs
 ```
 
+`tools/a4.cjs` vérifie la création de personnage : aperçu animé, variantes et couleurs à la souris et à la manette, « Au hasard », « Tenue de la classe », retour ; en jeu la tenue et le nom choisis, le portrait près des choix ; la sauvegarde (nom, portrait, reprise, migration de la version 1) ; l'écran de mort.
+
+```bash
+npm run build && node tools/a4.cjs
+```
+
 Par défaut l'épreuve soigne le runner pendant l'arène, pour que la boucle aille au bout. `--nohelp` laisse l'IA se battre seule : on y voit si elle survit, et sinon que l'écran FLATLINE et le retour au titre marchent.
 
 Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `ncc` : `ncc.G.q=2; ncc.G.auto=true; ncc.goMap('warehouse')` lance l'arène en combat auto (il faut d'abord avoir lancé une partie).
@@ -159,4 +167,4 @@ Dans la console du navigateur (ou depuis Playwright), l'état est exposé sous `
 
 **Elle est dans [`PLAN.md`](PLAN.md)** : phases, ordre de travail, qui fait quoi, décisions en attente. À lire en début de session.
 
-Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4). A2 : sauvegarde à une seule vie (0.5). Portraits peints et personnages peints animés en pantins (0.6). A3 : personnages en calques (0.7).
+Fait : migration vers Phaser 3 + Vite + modules ES, une scène par carte, combat intact (0.3). A1 : recherche de chemin, sons, manette, commandes réassignables, options (0.4). A2 : sauvegarde à une seule vie (0.5). Portraits peints et personnages peints animés en pantins (0.6). A3 : personnages en calques (0.7). A4 : création de personnage (0.8).

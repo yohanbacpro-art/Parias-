@@ -4,7 +4,10 @@ import {G} from './core/state.js';
 import {keys,pressed,touch,hit,act,capture,clearPressed} from './core/input.js';
 import {OPT,ACTIONS,saveOpt,resetBinds,rebind,keyName} from './core/options.js';
 import {sfx,setVolume,unlockAudio} from './audio/sfx.js';
-import {startGame,continueGame,toTitle} from './game/flow.js';
+import {continueGame,toTitle} from './game/flow.js';
+import {openCreator,creatorTick} from './creator.js';
+import {runnerBust} from './render/doll.js';
+import {LOOKS} from './data/looks.js';
 import {loadSave,describeSave} from './game/save.js';
 import {builtinPortrait} from './render/portraits.js';
 
@@ -17,14 +20,15 @@ let confirmUntil=0;
 startBtn.addEventListener('click',()=>{
   if(!chosen)return;
   if(loadSave()&&performance.now()>confirmUntil){confirmUntil=performance.now()+6000;document.getElementById('startWarn').hidden=false;sfx('empty');return}
-  document.getElementById('startWarn').hidden=true;startGame(chosen)});
+  document.getElementById('startWarn').hidden=true;openCreator(chosen)});
 const contBtn=document.getElementById('contBtn');
 contBtn.addEventListener('click',()=>{unlockAudio();continueGame()});
 // Appelé par l'écran titre à chaque affichage.
 export function refreshTitle(){
   const s=loadSave(),box=document.getElementById('contBox');box.hidden=!s;
   document.getElementById('startWarn').hidden=true;confirmUntil=0;
-  if(s){document.getElementById('contInfo').textContent=describeSave(s);contBtn.focus()}
+  if(s){document.getElementById('contInfo').textContent=describeSave(s);contBtn.focus();
+    const me=runnerBust(s.G.look||LOOKS[s.G.cls],s.G.cls==='net'?'#28f0e6':'#f3e600'),img=document.getElementById('contMe');if(me)img.src=me;else img.removeAttribute('src')}
 }
 const autoBtn=document.getElementById('autoBtn');
 export function syncAuto(){autoBtn.setAttribute('aria-pressed',G.auto?'true':'false');autoBtn.textContent='COMBAT AUTO : '+(G.auto?'ON':'OFF')}
@@ -103,6 +107,7 @@ const clsBtns=()=>[...document.querySelectorAll('.cls')];
 export function uiTick(){
   if(act('options')){optionsOpen()?closeOptions():(G.mode!=='trans'&&G.mode!=='result'&&openOptions());return}
   if(optionsOpen()){if(hit('pad:b'))closeOptions();return}
+  if(G.mode==='create'){creatorTick();return}
   if(G.mode==='title'){
     if(hit('pad:left','pad:right')){const bs=clsBtns(),i=bs.findIndex(b=>b.dataset.c===chosen);bs[(i<0?0:(i+(hit('pad:right')?1:bs.length-1)))%bs.length].click()}
     const canCont=!document.getElementById('contBox').hidden;

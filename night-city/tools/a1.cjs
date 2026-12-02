@@ -19,6 +19,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
   console.log('Manette');
   await tap(15);ok(await page.evaluate(()=>document.querySelector('.cls[aria-pressed="true"]')?.dataset.c)==='edge','croix → : première classe');
   await tap(15);ok(await page.evaluate(()=>document.querySelector('.cls[aria-pressed="true"]')?.dataset.c)==='net','croix → : choix de classe');
+  await tap(0);ok(await until(()=>ncc.G.mode==='create'),'A : création du personnage');
   await tap(0);ok(await until(()=>ncc.S.scene.scene.key==='street'&&ncc.G.mode==='play'),'A : la partie démarre');
   ok(await page.evaluate(()=>ncc.G.cls)==='net','classe netrunner');
   const x0=await page.evaluate(()=>ncc.G.p.x);await page.evaluate(()=>__pad.axes[0]=1);await page.waitForTimeout(700);await page.evaluate(()=>__pad.axes[0]=0);
@@ -39,7 +40,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
   await page.evaluate(()=>{localStorage.removeItem('ncc-options');localStorage.removeItem('ncc-save')});await page.reload();await until(()=>window.ncc&&ncc.S.scene&&ncc.S.scene.scene.key==='title');
 
   console.log('Recherche de chemin');
-  await page.click('#cEdge');await page.click('#startBtn');await until(()=>ncc.S.scene.scene.key==='street'&&ncc.G.mode==='play');
+  await page.click('#cEdge');await page.click('#startBtn');await page.click('#crStart');await until(()=>ncc.S.scene.scene.key==='street'&&ncc.G.mode==='play');
   await page.evaluate(()=>{ncc.G.q=2;ncc.goMap('warehouse')});await until(()=>ncc.S.scene.scene.key==='warehouse'&&ncc.G.mode==='play');
   // Plus de vagues : on pose nous-mêmes la scène. Caisse en (300,190)-(322,206).
   await page.evaluate(()=>{const m=ncc.S.map;m.wave=m.waves.length;m.cleared=true;window.__inv=setInterval(()=>{ncc.G.p.inv=1},100)});

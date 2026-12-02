@@ -19,11 +19,11 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
 
   console.log('Première partie');
   ok(await page.evaluate(()=>document.getElementById('contBox').hidden),'pas de sauvegarde : pas de bouton CONTINUER');
-  await page.click('#cNet');await page.click('#startBtn');await inScene('street');
+  await page.click('#cNet');await page.click('#startBtn');await page.click('#crStart');await inScene('street');
   ok((await save())?.map.id==='street','sauvegarde dès l\'arrivée dans la rue');
   await page.evaluate(()=>{ncc.G.eddies=1234;ncc.goMap('pachinko')});await inScene('pachinko');
   await until(()=>JSON.parse(localStorage.getItem('ncc-save')||'{}').map?.id==='pachinko',3000);
-  const s1=await save();ok(s1&&s1.map.id==='pachinko'&&s1.G.eddies===1234&&s1.v===1,'changement de lieu : sauvegardé (pachinko, 1234 €$, version 1)');
+  const s1=await save();ok(s1&&s1.map.id==='pachinko'&&s1.G.eddies===1234&&s1.v===2,'changement de lieu : sauvegardé (pachinko, 1234 €$, version 2)');
 
   console.log('Reprise');
   await page.evaluate(()=>{ncc.G.p.x=300;ncc.G.p.y=200});await hide();
@@ -56,7 +56,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
   await page.reload();await atTitle();ok(await page.evaluate(()=>document.getElementById('contBox').hidden),'au rechargement : plus de CONTINUER');
 
   console.log('Combat de rue repris');
-  await page.click('#cEdge');await page.click('#startBtn');await inScene('street');
+  await page.click('#cEdge');await page.click('#startBtn');await page.click('#crStart');await inScene('street');
   await page.evaluate(()=>{ncc.G.p.x=1078;ncc.G.p.y=194});await page.waitForTimeout(150);await page.keyboard.press('e');
   await until(()=>ncc.G.mode==='dialog');
   for(let i=0;i<10&&await page.evaluate(()=>ncc.G.mode==='dialog');i++){const ch=await page.$$('#dlgChoices button');await page.keyboard.press(ch.length?'2':'e');await page.waitForTimeout(80)}
@@ -71,7 +71,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
   await page.click('#oQuit');await atTitle();ok(!(await page.evaluate(()=>document.getElementById('contBox').hidden)),'retour au titre, partie gardée');
   await page.click('#cNet');await page.click('#startBtn');
   ok(await page.evaluate(()=>!document.getElementById('startWarn').hidden&&ncc.S.scene.scene.key==='title'),'premier clic : avertissement, rien n\'est effacé');
-  await page.click('#startBtn');await inScene('street');
+  await page.click('#startBtn');await page.click('#crStart');await inScene('street');
   const ng=await page.evaluate(()=>({scene:ncc.S.scene.scene.key,mode:ncc.G.mode,cls:ncc.G.cls,tg:ncc.G.tygerDone,fight:!!(ncc.S.map&&ncc.S.map.fight),warn:!document.getElementById('startWarn').hidden}));
   ok(ng.scene==='street'&&ng.cls==='net'&&!ng.tg&&!ng.fight,'second clic : nouvelle partie ('+JSON.stringify(ng)+')');
 

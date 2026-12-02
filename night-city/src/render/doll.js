@@ -56,3 +56,18 @@ export function ensureDoll(look){
   });
   RIGS[name]=DOLL_RIG;return name;
 }
+
+// Buste du runner (tête, buste, bras) tiré de sa tenue : une image pour les dialogues, l'écran de
+// fin, la sauvegarde. Même pantin qu'en jeu, agrandi ×5 sur un fond à la couleur de la classe.
+const busts={};
+export function runnerBust(look,accent='#f3e600'){
+  if(!look)return null;const id=lookId(look)+accent;if(busts[id])return busts[id];
+  const name=ensureDoll(look),tm=S.game&&S.game.textures;if(!name||!tm)return null;
+  const [c,g]=(()=>{const c=document.createElement('canvas');c.width=96;c.height=112;return [c,c.getContext('2d')]})();
+  const bg=g.createLinearGradient(0,0,0,112);bg.addColorStop(0,'#140f22');bg.addColorStop(1,accent+'66');g.fillStyle=bg;g.fillRect(0,0,96,112);
+  for(let y=0;y<112;y+=2){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,y,96,1)}
+  g.imageSmoothingEnabled=false;
+  for(const p of ['brasArriere','buste','tete','brasAvant']){const k=rigKey(name,p);if(!tm.exists(k))continue;
+    g.drawImage(tm.get(k).getSourceImage(),0,0,CW,24,8,4,CW*5,120)}
+  return busts[id]=c.toDataURL();
+}

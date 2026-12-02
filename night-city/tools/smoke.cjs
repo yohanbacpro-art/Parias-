@@ -19,7 +19,7 @@ function log(...a){console.log('·',...a)}
   let ok=false;
   try{
     await page.goto(`http://localhost:${port}/`);await sceneIs('title');await page.waitForTimeout(400);await shot('0-titre');
-    await page.click(cls==='net'?'#cNet':'#cEdge');await page.click('#startBtn');
+    await page.click(cls==='net'?'#cNet':'#cEdge');await page.click('#startBtn');await page.click('#crStart');
     await sceneIs('street');await until(`ncc.G.mode==='play'`);log('rue chargée, classe',cls);await page.waitForTimeout(800);await shot('1-rue');
     // Dialogue de Wakako : on avance avec E et on prend toujours le premier choix.
     await page.evaluate(()=>ncc.goMap('pachinko'));await sceneIs('pachinko');

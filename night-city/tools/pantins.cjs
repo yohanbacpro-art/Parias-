@@ -13,7 +13,7 @@ const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};
   try{
   await page.goto(`http://localhost:${port}/`);await until(()=>window.ncc&&ncc.S.scene&&ncc.S.scene.scene.key==='title');
   ok(await page.evaluate(()=>ncc.game.textures.exists('rig:tigre:tete')&&ncc.game.textures.exists('rig:soldat:brasAvant')),'morceaux des pantins chargés');
-  await page.click('#cEdge');await page.click('#startBtn');await inScene('street');await page.waitForTimeout(300);
+  await page.click('#cEdge');await page.click('#startBtn');await page.click('#crStart');await inScene('street');await page.waitForTimeout(300);
 
   console.log('Dans la rue');
   const rue=await page.evaluate(()=>{const R=ncc.S.scene.rigs;const tg=ncc.S.ents.filter(e=>e.tyger),wk=ncc.S.ents.filter(e=>e.walker);

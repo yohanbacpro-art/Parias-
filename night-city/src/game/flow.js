@@ -3,19 +3,22 @@ import {guy,G,S} from '../core/state.js';
 import {PAL} from '../data/content.js';
 import {OPT} from '../core/options.js';
 import {rigFor} from '../render/rigs.js';
+import {runnerBust} from '../render/doll.js';
+import {LOOKS} from '../data/looks.js';
 import {saveGame,deleteSave,loadSave,runnerFrom} from './save.js';
 import {sfx} from '../audio/sfx.js';
 import {syncAuto,setupTouchSpecial,renderLegend} from '../ui.js';
 /* ================= FLOW ================= */
 const freshG=cls=>({cls,mode:'play',eddies:900,rep:0,q:0,reward:3000,tygerDone:false,auto:OPT.autoDefault,kills:0,time:0,runStart:0,runEnd:0,
-    ram:10,maxRam:10,sandeT:0,sandeCd:0,owned:['pistol'],weapon:'pistol',mags:{pistol:15},reload:0,reloadMax:1,impl:{},bioCd:0,shard:false,hurtFx:0,sandeFlash:0});
+    look:null,name:null,ram:10,maxRam:10,sandeT:0,sandeCd:0,owned:['pistol'],weapon:'pistol',mags:{pistol:15},reload:0,reloadMax:1,impl:{},bioCd:0,shard:false,hurtFx:0,sandeFlash:0});
 function enterGame(){
   S.timers=[];S.hitstop=0;S.banner=null;
   document.getElementById('title').hidden=true;
   renderLegend();setupTouchSpecial();syncAuto();
 }
-export function startGame(cls){
-  deleteSave();Object.assign(G,freshG(cls));
+// opts : { look, name } choisis à la création de personnage (A4)
+export function startGame(cls,opts={}){
+  deleteSave();Object.assign(G,freshG(cls));G.look=opts.look||null;G.name=opts.name||null;
   G.p=guy({player:true,cols:cls==='edge'?PAL.edge:PAL.net,hp:cls==='edge'?110:90,maxHp:cls==='edge'?110:90,weapon:cls==='edge'?'mantis':'wire',gun:'pistol',
     dashCd:0,shootCd:0,comboT:0,combo:0,hackCd:0,key:cls});
   enterGame();
@@ -54,9 +57,11 @@ export function endAct1(){
     `<dt>Ennemis abattus</dt><dd>${G.kills}</dd><dt>Paiement du contrat</dt><dd>€$ ${G.reward}</dd><dt>Eddies</dt><dd>€$ ${G.eddies}</dd><dt>Street Cred</dt><dd>${G.rep}</dd><dt>Temps dans l'entrepôt</dt><dd>${m}:${String(s).padStart(2,'0')}</dd>`,
     'CONTINUER À EXPLORER',()=>{G.mode='play'},false);
 }
-export function showDeath(){showOverlay('FLATLINE',"Ton runner est mort. À Night City, il n'y a pas de deuxième chance.",`<dt>Ennemis abattus</dt><dd>${G.kills}</dd><dt>Eddies</dt><dd>€$ ${G.eddies}</dd><dt>Street Cred</dt><dd>${G.rep}</dd>`,'NOUVEAU RUNNER',toTitle,true)}
+export function showDeath(){showOverlay('FLATLINE',(G.name?`Flatline pour ${G.name}.`:'Ton runner est mort.')+" À Night City, il n'y a pas de deuxième chance.",`<dt>Ennemis abattus</dt><dd>${G.kills}</dd><dt>Eddies</dt><dd>€$ ${G.eddies}</dd><dt>Street Cred</dt><dd>${G.rep}</dd>`,'NOUVEAU RUNNER',toTitle,true)}
 export function showOverlay(title,text,stats,btn,cb,dead){
   G.mode='result';const box=document.getElementById('resBox');box.classList.toggle('dead',!!dead);
+  const me=G.p&&runnerBust(G.look||LOOKS[G.cls],G.cls==='net'?'#28f0e6':'#f3e600'),meImg=document.getElementById('resMe');
+  if(me){meImg.src=me;meImg.hidden=false;meImg.alt=G.name||''}else meImg.hidden=true;
   document.getElementById('resTitle').textContent=title;document.getElementById('resText').textContent=text;document.getElementById('resStats').innerHTML=stats;
   const b=document.getElementById('resBtn');b.textContent=btn;b.onclick=()=>{document.getElementById('result').hidden=true;cb()};
   document.getElementById('result').hidden=false;b.focus();

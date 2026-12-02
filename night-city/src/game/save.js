@@ -11,13 +11,15 @@
 import {G,S,guy} from '../core/state.js';
 import {PAL} from '../data/content.js';
 
-export const VERSION=1;
+export const VERSION=2;
 const KEY='ncc-save';
 // MIG[n] transforme une sauvegarde de version n en version n+1. Exemple pour plus tard :
 //   MIG[1]=s=>{s.G.cred=s.G.rep;s.v=2;return s};
-const MIG={};
+const MIG={
+  1:s=>{s.G.look=s.G.look||null;s.G.name=s.G.name||null;s.v=2;return s},// A4 : tenue et nom du runner (avant : tenue de la classe)
+};
 
-const G_FIELDS=['cls','eddies','rep','q','reward','tygerDone','auto','kills','time','runStart','runEnd','ram','maxRam','sandeCd','owned','weapon','mags','impl','bioCd','shard'];
+const G_FIELDS=['look','name','cls','eddies','rep','q','reward','tygerDone','auto','kills','time','runStart','runEnd','ram','maxRam','sandeCd','owned','weapon','mags','impl','bioCd','shard'];
 const E_FIELDS=['type','name','x','y','hp','maxHp','dmg','rep','sp','gun','melee','big','boss','summoned','tyger','strafe','burn','cols'];
 const pick=(o,fs)=>{const r={};for(const f of fs)if(o[f]!==undefined)r[f]=o[f];return r};
 
@@ -75,7 +77,7 @@ export function describeSave(s){
   const min=Math.floor((s.G.time||0)/60),when=new Date(s.at);
   const date=when.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+when.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const fight=(s.enemies||[]).length?' · combat en cours':'';
-  return `${s.G.cls==='edge'?'Edgerunner':'Netrunner'} · ${PLACES[s.map.id]||s.map.id}${fight} · ${fmt(s.G.eddies)} €$ · REP ${fmt(s.G.rep)} · ${min} min de jeu · sauvegardé le ${date}`;
+  return `${s.G.name?s.G.name+' · ':''}${s.G.cls==='edge'?'Edgerunner':'Netrunner'} · ${PLACES[s.map.id]||s.map.id}${fight} · ${fmt(s.G.eddies)} €$ · REP ${fmt(s.G.rep)} · ${min} min de jeu · sauvegardé le ${date}`;
 }
 
 // Sauvegarde quand la page passe en arrière-plan ou se ferme.

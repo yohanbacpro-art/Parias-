@@ -48,9 +48,11 @@ C'est ce qui permet à la fois la **qualité** et l'**habillage** : un personnag
 - Les PNJ et les ennemis utilisent le même système : les gangs se reconnaissent à leurs vêtements.
 - **Sprites provisoires générés par Claude au format exact** de la planche finale. Le jour où l'artiste livre, ses fichiers remplacent les provisoires sans toucher au code.
 
-### A4. La création de personnage
+### A4. La création de personnage — **fait (0.8)**
 - Écran de création avec aperçu animé : classe, silhouette, peau, visage, coiffure et couleur, implants visibles (bras mantis, yeux Kiroshi, visière…), tenue de départ, nom.
 - Le runner du joueur garde son apparence partout : en jeu, dans les dialogues (portrait généré à partir des mêmes choix) et à l'écran de fin.
+- Fait : nom, classe, gabarit (svelte, standard, massif), peau, visage (cicatrice, barbe, bouc, tatouage), coiffure, implant visible, haut, veste, bas, chaussures, accessoire, chacun avec sa couleur ; « Au hasard » et « Tenue de la classe » ; aperçu animé (repos, course, combo, visée ou piratage) ; manette. Portrait du runner près de ses choix de réponse, sur l'écran de fin et dans le résumé de la sauvegarde ; son nom dans le HUD. Vérifié par `tools/a4.cjs`.
+- La tenue de départ est cosmétique : les stats des vêtements arrivent avec A5.
 
 ### A5. La garde-robe en jeu
 - Vêtements achetés en boutique ou trouvés sur les corps, changés chez soi ou en cabine.

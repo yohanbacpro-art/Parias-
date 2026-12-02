@@ -89,7 +89,7 @@ export function objective(){
 export function drawHUD(){
   const p=G.p,ec=G.cls==='edge'?'#f3e600':'#28f0e6';
   ctx.fillStyle='rgba(7,6,13,.8)';ctx.fillRect(4,4,140,42);ctx.fillStyle=ec;ctx.fillRect(4,4,140,1);
-  txt(G.cls==='edge'?'EDGERUNNER':'NETRUNNER',8,7,ec);txt(Math.ceil(p.hp)+'/'+p.maxHp,140,7,'#e9e6ff','right');
+  txt((G.name||(G.cls==='edge'?'EDGERUNNER':'NETRUNNER')).toUpperCase(),8,7,ec);txt(Math.ceil(p.hp)+'/'+p.maxHp,140,7,'#e9e6ff','right');
   const seg=33,filled=Math.ceil(p.hp/p.maxHp*seg);
   for(let i=0;i<seg;i++){ctx.fillStyle=i<filled?(p.hp<p.maxHp*.3&&Math.sin(G.time*12)>0?'#ff8a96':'#ff2a4a'):'#2a0a10';ctx.fillRect(8+i*4,18,3,6)}
   if(G.cls==='edge'){const sMax=G.impl.sande2?6:4.5,ready=G.sandeCd<=0&&G.sandeT<=0,v=G.sandeT>0?G.sandeT/sMax:clamp(1-G.sandeCd/14,0,1);

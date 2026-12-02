@@ -59,6 +59,7 @@
  },
  "ordre": [
   "corps",
+  "visage",
   "bas",
   "chaussures",
   "haut",
@@ -69,6 +70,7 @@
  ],
  "noms": {
   "corps": "Corps",
+  "visage": "Visage",
   "bas": "Bas",
   "chaussures": "Chaussures",
   "haut": "Haut",
@@ -80,6 +82,12 @@
  "variantes": {
   "corps": [
    "standard"
+  ],
+  "visage": [
+   "cicatrice",
+   "barbe",
+   "bouc",
+   "tatouage"
   ],
   "bas": [
    "pantalon",

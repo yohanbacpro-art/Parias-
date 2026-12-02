@@ -20,7 +20,7 @@ function down(k){if(!keys[k])pressed[k]=true;keys[k]=true}
 addEventListener('keydown',e=>{unlockAudio();const k=e.key.toLowerCase();
   if(capture.fn){e.preventDefault();e.stopPropagation();const f=capture.fn;capture.fn=null;f(k);return}
   down(k);
-  if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k)&&G.mode!=='title'&&G.mode!=='pause')e.preventDefault()},true);
+  if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k)&&G.mode!=='title'&&G.mode!=='pause'&&G.mode!=='create')e.preventDefault()},true);
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false});
 addEventListener('pointerdown',unlockAudio,true);

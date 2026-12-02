@@ -11,7 +11,7 @@
 
   <div id="title" class="ov">
     <div class="title-box">
-      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.7 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
+      <h1 class="logo">NIGHT CITY // CONTRATS<small>PROTOTYPE 0.8 · ACTE 1 : PIÈCES DÉTACHÉES</small></h1>
       <div class="classes">
         <button class="cls" data-c="edge" id="cEdge" aria-pressed="false">
           <img class="cls-img" data-portrait="edge" alt="">
@@ -31,12 +31,31 @@
         </button>
       </div>
       <div class="cont" id="contBox" hidden>
-        <button class="go" id="contBtn">CONTINUER</button>
+        <div class="cont-row"><img id="contMe" alt=""><button class="go" id="contBtn">CONTINUER</button></div>
         <p class="note" id="contInfo"></p>
       </div>
       <div class="row"><button class="go" id="startBtn" disabled>ENTRER À NIGHT CITY</button><button class="go alt" id="optBtnTitle">OPTIONS</button></div>
       <p class="note warn" id="startWarn" hidden>Une partie est en cours. La commencer à nouveau l'effacera pour de bon. Clique encore pour confirmer.</p>
       <p class="note">Une seule vie. Si ton runner meurt, la partie est finie.</p>
+    </div>
+  </div>
+
+  <div id="creator" class="ov" hidden>
+    <div class="cr-preview" aria-hidden="true">
+      <h2 class="cr-title">TON RUNNER</h2>
+      <p class="note">Aperçu en mouvement. Rien de tout ça ne change ses capacités : la tenue de départ est cosmétique.</p>
+    </div>
+    <div class="cr-panel" role="dialog" aria-labelledby="crHead">
+      <h2 id="crHead" class="cr-head">CRÉATION DU RUNNER</h2>
+      <label class="line cr-name">Nom <input id="crName" type="text" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <div id="crRows"></div>
+      <p class="note cr-help">Manette : ↑↓ ligne · ←→ variante · X / Y couleur · A commencer · B retour</p>
+      <div class="row">
+        <button class="go" id="crStart" type="button">COMMENCER</button>
+        <button class="mini" id="crRandom" type="button">Au hasard</button>
+        <button class="mini" id="crClass" type="button">Tenue de la classe</button>
+        <button class="mini" id="crBack" type="button">Retour</button>
+      </div>
     </div>
   </div>
 
@@ -51,6 +70,7 @@
       <div id="dlgText"></div>
       <div id="dlgChoices"></div>
       <div id="dlgHint">E / clic pour continuer</div>
+      <img id="dlgMe" alt="Ton runner" hidden>
     </div>
   </div>
 
@@ -86,6 +106,7 @@
   </div>
   <div id="result" class="ov" hidden>
     <div class="res" id="resBox">
+      <img id="resMe" alt="" hidden>
       <h2 id="resTitle"></h2>
       <p id="resText" class="note"></p>
       <dl id="resStats"></dl>
